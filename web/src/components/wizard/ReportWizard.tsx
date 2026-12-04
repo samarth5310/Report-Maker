@@ -156,7 +156,7 @@ export default function ReportWizard({
               <p className="max-w-md truncate text-sm font-bold text-slate-900">
                 {state.meta.title.trim() || 'Untitled Mini-Project Report'}
               </p>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500" suppressHydrationWarning>
                 {lastSavedAt
                   ? `Last saved ${new Date(lastSavedAt).toLocaleTimeString()}`
                   : 'Autosave enabled'}

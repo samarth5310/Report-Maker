@@ -262,7 +262,7 @@ export default function DashboardClient({
                     <td className="px-5 py-4 font-mono text-xs text-slate-600">
                       {rep.template_id || 'bgmit-mini-project-v1'}
                     </td>
-                    <td className="px-5 py-4 text-slate-600">
+                    <td className="px-5 py-4 text-slate-600" suppressHydrationWarning>
                       {new Date(rep.updated_at).toLocaleString()}
                     </td>
                     <td className="px-5 py-4 text-right">
