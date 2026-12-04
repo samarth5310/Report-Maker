@@ -1,0 +1,405 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+\input{<< themePath >>}
+
+\renewcommand{\ReportShortTitle}{<< meta.title | escapeLatex >>}
+\renewcommand{\ReportFooterLeft}{<< meta.deptShort | escapeLatex >>}
+\renewcommand{\ReportFooterCenter}{<< meta.certYear | escapeLatex >>}
+
+<% if watermarkText %>
+\DrawReportWatermark{<< watermarkText | escapeLatex >>}
+<% endif %>
+
+\begin{document}
+\color{BodyColor}
+\pagestyle{empty}
+
+<# =========================================================================
+   1. COVER PAGE (Single Border, VTU + College Header, Blue Team Block)
+   ========================================================================= #>
+% @FIELD:meta.title|STEP:1
+\thispagestyle{empty}
+\DrawPhaseFrontBorder
+
+\begingroup
+\centering
+\setlength{\parskip}{0pt}
+\setstretch{1.15}
+\vspace*{4pt}
+{\ReportFontCoverUni\color{PhaseRed} << meta.university.name | upper | escapeLatex >>}\par\vspace{4pt}
+<% if meta.university.locationLine %>
+{\ReportFontCoverLoc\color{PhaseRed} << meta.university.locationLine | escapeLatex >>}\par\vspace{8pt}
+<% endif %>
+% @FIELD:meta.logos.university|STEP:3
+\ReportIncludeImage{\ReportUnivLogoWidth}{\ReportUnivLogoHeight}{<< meta.logos.university >>}\par\vspace{10pt}
+
+{\ReportFontCoverDept\color{BodyColor} << meta.college.society | escapeLatex >>\space << meta.college.name | escapeLatex >><% if meta.college.location %>, << meta.college.location | escapeLatex >><% endif %>}\par\vspace{4pt}
+{\ReportFontCoverDept\color{BodyColor} Department of << meta.department | escapeLatex >>}\par\vspace{8pt}
+{\ReportFontCoverDegree\color{BodyColor} A << meta.reportType | escapeLatex >> On,}\par\vspace{6pt}
+% @FIELD:meta.title|STEP:1
+{\ReportFontCoverTitle\color{PhaseRed} \textquotedblleft{}<< meta.title | escapeLatex >>\textquotedblright{}}\par\vspace{10pt}
+
+{\ReportFontCoverBody A Project Report Submitted to << meta.university.name | escapeLatex >>,}\par\vspace{8pt}
+{\ReportFontCoverDegree\color{PhaseBlue} << meta.degree | upper | escapeLatex >>}\par\vspace{3pt}
+{\ReportFontCoverDegree\color{PhaseBlue} IN}\par\vspace{3pt}
+{\ReportFontCoverDegree\color{PhaseBlue} << meta.department | upper | escapeLatex >>}\par\vspace{10pt}
+
+{\ReportFontCoverBody Submitted by,}\par\vspace{6pt}
+% @FIELD:team|STEP:2
+\begin{tabular}{@{}L{0.56\textwidth}@{\hspace{0.04\textwidth}}L{0.26\textwidth}@{}}
+  <% for member in team %>
+  {\ReportFontCoverTeam\color{PhaseBlue} << member.fullName | upper | escapeLatex >>} & {\ReportFontCoverTeam\color{PhaseBlue} << member.usn | upper | escapeLatex >>}<% if not loop.last %>\\[3pt]<% endif %>
+  <% endfor %>
+\end{tabular}
+
+\par\vspace{12pt plus 1fill minus 4pt}
+{\ReportFontCoverBody Under the Guidance of}\par\vspace{3pt}
+{\ReportFontCoverGuide\color{PhaseNavy} << guide.coverName | escapeLatex >>}\par\vspace{2pt}
+{\ReportFontCoverBody << guide.coverDesignation | escapeLatex >>}\par\vspace{1pt}
+{\ReportFontCoverBody Department of << guide.department | escapeLatex >>}\par\vspace{1pt}
+{\ReportFontCoverBody << meta.college.shortName | escapeLatex >>\hspace{0.4em}\textbar{}\hspace{0.4em}<< meta.academicYear | escapeLatex >>}
+\par\vspace*{4pt}
+\endgroup
+
+<# =========================================================================
+   2. CERTIFICATE OF APPROVAL (Page ii)
+   ========================================================================= #>
+\clearpage
+\pagenumbering{roman}
+\setcounter{page}{2}
+\thispagestyle{empty}
+\DrawPhaseFrontBorder
+\phantomsection
+\addcontentsline{toc}{chapter}{Certificate of Approval}
+
+\begin{center}
+  \setstretch{1.15}
+  {\ReportFontCoverUni\color{PhaseRed} << meta.college.society | upper | escapeLatex >>\space << meta.college.name | upper | escapeLatex >>}\\[3pt]
+  {\ReportFontCoverLoc\color{PhaseRed} << meta.college.location | upper | escapeLatex >>}\\[6pt]
+  \ReportIncludeImage{\ReportCollegeLogoWidth}{\ReportCollegeLogoHeight}{<< meta.logos.college >>}\\[4pt]
+  {\ReportFontCoverBody << meta.certYear | escapeLatex >>}\\[4pt]
+  {\ReportFontCoverDept Department of << meta.department | escapeLatex >>}\\[6pt]
+  {\ReportFontCertTitle\color{PhaseRed} Certificate of Approval}
+\end{center}
+
+\vspace{6pt}
+\begingroup
+\setstretch{\ReportLineStretch}
+\justifying
+\setlength{\parindent}{24pt}
+This is to certify that
+\textcolor{PhaseBlue}{\textbf{<% for member in team %><< member.fullName | upper | escapeLatex >> (USN: << member.usn | upper | escapeLatex >>)<% if not loop.last %>, <% endif %><% endfor %>}}
+have satisfactorily completed the << meta.reportType | escapeLatex >> Work entitled
+\textcolor{PhaseRed}{\textbf{\textquotedblleft{}<< meta.title | escapeLatex >>\textquotedblright{}}}.
+The project is a bonafide work carried out by the students of the
+\textbf{Department of << meta.department | escapeLatex >>},
+<< meta.college.name | escapeLatex >>, << meta.college.location | escapeLatex >>, affiliated to << meta.university.inlineName | escapeLatex >>,
+in partial fulfillment of the academic requirements for the award of the
+\textcolor{PhaseBlue}{\textbf{<< meta.degree | escapeLatex >> in << meta.department | escapeLatex >>}}
+during the academic year \textbf{<< meta.academicYear | escapeLatex >>}.\par
+
+The << meta.reportType | escapeLatex >> report has been reviewed and approved as it satisfies the academic standards and requirements prescribed for the said degree.\par
+\endgroup
+
+\vspace{26pt}
+\noindent
+\begin{tabular}{@{}C{0.31\textwidth}@{\hspace{0.03\textwidth}}C{0.32\textwidth}@{\hspace{0.03\textwidth}}C{0.31\textwidth}@{}}
+  \textbf{Guide} & \textbf{Project Coordinator} & \textbf{HOD / Chairperson} \\[10pt]
+  \textbf{<< guide.name | escapeLatex >>} & \textbf{<< coordinator.name | escapeLatex >>} & \textbf{<< hod.name | escapeLatex >>}
+\end{tabular}
+
+\vspace{28pt}
+\noindent Name of the Examiners\par\vspace{14pt}
+\noindent 1) \dotfill \hspace{1.5em} Signature: \dotfill \par\vspace{16pt}
+\noindent 2) \dotfill \hspace{1.5em} Signature: \dotfill \par
+
+<# =========================================================================
+   3. CANDIDATES DECLARATION (Page iii)
+   ========================================================================= #>
+\clearpage
+\thispagestyle{empty}
+\DrawPhaseFrontBorder
+\phantomsection
+\addcontentsline{toc}{chapter}{Candidates Declaration}
+
+\begin{center}
+  \setstretch{1.15}
+  {\ReportFontCoverUni\color{PhaseRed} << meta.university.name | upper | escapeLatex >>}\\[3pt]
+  {\ReportFontCoverBody\color{PhaseBlue}\bfseries JNANA SANGAMA, << meta.university.location | upper | escapeLatex >>\textendash{}<< meta.university.pincode | escapeLatex >>}\\[6pt]
+  \ReportIncludeImage{\ReportCollegeLogoWidth}{\ReportCollegeLogoHeight}{<< meta.logos.university >>}\\[6pt]
+  {\ReportFontCoverTeam DEPARTMENT OF << meta.department | upper | escapeLatex >>}\\[6pt]
+  {\ReportFontFrontHeading\color{PhaseRed} CANDIDATES DECLARATION}
+\end{center}
+
+\vspace{6pt}
+\begingroup
+\setstretch{\ReportLineStretch}
+\justifying
+<% if declarationText %>
+<< declarationText | richLatex >>\par
+<% else %>
+We, \textbf{<% for member in team %><< member.fullName | upper | escapeLatex >> (USN: << member.usn | upper | escapeLatex >>)<% if not loop.last %>, <% endif %><% endfor %>},
+students of Final Year \textbf{<< meta.degree | escapeLatex >> in << meta.department | escapeLatex >>},
+<< meta.college.declarationName | escapeLatex >>, affiliated to << meta.university.inlineName | escapeLatex >>, hereby declare that the
+<< meta.reportType | escapeLatex >> report entitled
+\textbf{\textquotedblleft{}<< meta.title | escapeLatex >>\textquotedblright{}}
+embodies the work carried out by us under the guidance of \textbf{<< guide.name | escapeLatex >>},
+in the Department of << meta.department | escapeLatex >>, << meta.college.shortName | escapeLatex >>.\par
+
+This report is submitted in partial fulfillment of the requirements for the award of the
+\textbf{<< meta.degree | escapeLatex >> in << meta.department | escapeLatex >>}
+of << meta.university.inlineName | escapeLatex >>, during the academic year << meta.academicYear | escapeLatex >>.\par
+<% endif %>
+\endgroup
+
+\vspace{14pt}
+\noindent Team Members\par\vspace{10pt}
+\noindent
+\begin{tabular}{@{}L{0.46\textwidth}@{\hspace{0.03\textwidth}}L{0.22\textwidth}@{\hspace{0.04\textwidth}}L{0.25\textwidth}@{}}
+  <% for member in team %>
+  \textbf{<< member.fullName | upper | escapeLatex >>} & \textbf{<< member.usn | upper | escapeLatex >>} & \dotfill<% if not loop.last %>\\[10pt]<% endif %>
+  <% endfor %>
+\end{tabular}
+
+<# =========================================================================
+   4. ACKNOWLEDGEMENT PAGE (Page iv)
+   ========================================================================= #>
+\clearpage
+\thispagestyle{empty}
+\DrawPhaseFrontBorder
+\phantomsection
+\addcontentsline{toc}{chapter}{Acknowledgement}
+
+\begin{center}
+  {\ReportFontFrontHeading\color{PhaseRed} ACKNOWLEDGEMENT}
+\end{center}
+\vspace{8pt}
+
+\begingroup
+\setstretch{\ReportLineStretch}
+\justifying
+<% if acknowledgementParagraphs.length > 0 %>
+<% for p in acknowledgementParagraphs %>
+<< p | richLatex >>\par
+<% endfor %>
+<% else %>
+We are fortunate to have the assistance of many people in this effort of hours. We would wish to mention names of some people while many others might go unmentioned.\par
+
+We wish to express our profound gratitude and we are sincerely thankful to our project guide
+\textbf{<< guide.name | escapeLatex >>}, << guide.designation | escapeLatex >>,
+\textbf{Department of << guide.department | escapeLatex >>}, << meta.college.shortName | escapeLatex >>,
+for providing encouragement and valuable suggestions in carrying out this project successfully.\par
+
+It is our pleasure to acknowledge the help we have received from the institute and the individuals. We would like to thank our Project Coordinator
+\textbf{<< coordinator.name | escapeLatex >>}, << coordinator.designation | escapeLatex >>,
+\textbf{Department of << meta.department | escapeLatex >>}, for always giving encouragement, support and the excellent facilities provided.\par
+
+We would be thankful to our Head of the Department \textbf{<< hod.name | escapeLatex >>} and Principal
+\textbf{<< principal.name | escapeLatex >>}, << meta.college.shortName | escapeLatex >>, for giving us this opportunity.\par
+
+We thank our parents, faculty members, and friends who directly or indirectly helped us and kept motivating us throughout the project.\par
+<% endif %>
+<% for extra in acknowledgementExtra %>
+<< extra | richLatex >>\par
+<% endfor %>
+\endgroup
+
+\vspace{18pt}
+\begin{center}
+  \textbf{Cordially,}
+\end{center}
+\vspace{10pt}
+\noindent
+<% for member in team %>
+\textbf{<< member.fullName | upper | escapeLatex >> (<< member.usn | upper | escapeLatex >>)}\\
+<% endfor %>
+
+<# =========================================================================
+   5. ABSTRACT PAGE (Page v)
+   ========================================================================= #>
+\clearpage
+\thispagestyle{empty}
+\DrawPhaseFrontBorder
+\phantomsection
+\addcontentsline{toc}{chapter}{Abstract}
+
+\begin{center}
+  {\ReportFontFrontHeading\color{PhaseRed} ABSTRACT}
+\end{center}
+\vspace{8pt}
+
+\begingroup
+\setstretch{\ReportLineStretch}
+\justifying
+<% for p in abstractParagraphs %>
+<< p | richLatex >>\par
+<% endfor %>
+\endgroup
+
+<# =========================================================================
+   6. CONTENTS PAGES (Starts arabic numbering at Page. 1 with header/footer)
+   ========================================================================= #>
+\ReportPrintContents
+
+<# =========================================================================
+   7. CHAPTERS
+   ========================================================================= #>
+<% for ch in regularChapters %>
+<% set chIndex = loop.index0 %>
+% @FIELD:chapters[<< chIndex >>].title|STEP:6
+\ReportPhaseChapter{<< ch.tocTitle | escapeLatex >>}{<< ch.title | escapeLatex >>}
+
+<% for blk in ch.blocks %>
+<% set blkIndex = loop.index0 %>
+% @FIELD:chapters[<< chIndex >>].blocks[<< blkIndex >>]|STEP:6
+<% if blk.type == 'heading' %>
+\ReportSection{<< blk.level >>}{<< blk.numbered >>}{<< blk.text | escapeLatex >>}
+<% elif blk.type == 'paragraph' %>
+\justifying
+<% for p in blk.paragraphs %>
+<< p | richLatex >>\par
+<% endfor %>
+<% elif blk.type == 'list' %>
+<% if blk.style == 'numbered' %>
+\begin{enumerate}
+<% for item in blk.items %>
+  \item\relax <% if item.heading %>\textbf{<< item.heading | escapeLatex >>}\par <% endif %><< item.text | richLatex >>
+<% endfor %>
+\end{enumerate}
+<% else %>
+\begin{itemize}
+<% for item in blk.items %>
+  \item\relax <% if item.heading %>\textbf{<< item.heading | escapeLatex >>}\par <% endif %><< item.text | richLatex >>
+<% endfor %>
+\end{itemize}
+<% endif %>
+<% elif blk.type == 'table' %>
+<% if blk.caption %>
+\needspace{5\baselineskip}
+\begin{center}
+  {\ReportFontTableCaption << blk.caption | escapeLatex >>}
+\end{center}
+\vspace{-4pt}
+<% endif %>
+\begingroup
+\setlength{\tabcolsep}{4.5pt}%
+\setstretch{1.25}%
+\begin{longtable}[c]{|<% for col in blk.colSpecs %>L{<< col >>}|<% endfor %>}
+\hline
+\rowcolor{PhaseTableHeaderBg}
+<% for h in blk.headers %>\textbf{<< h | escapeLatex >>}<% if not loop.last %> & <% endif %><% endfor %> \\
+\hline
+\endfirsthead
+\hline
+\rowcolor{PhaseTableHeaderBg}
+<% for h in blk.headers %>\textbf{<< h | escapeLatex >>}<% if not loop.last %> & <% endif %><% endfor %> \\
+\hline
+\endhead
+<% for row in blk.rows %>
+<% for cell in row %><< cell | richLatex >><% if not loop.last %> & <% endif %><% endfor %> \\
+\hline
+<% endfor %>
+\end{longtable}
+\endgroup
+<% elif blk.type == 'figure' %>
+\par\vspace{8pt}
+\noindent
+\begin{minipage}{\textwidth}
+  \centering
+  \ReportIncludeImage{<< blk.maxWidth >>}{<< blk.maxHeight >>}{<< blk.path >>}\par
+  \vspace{6pt}
+  \captionof{figure}{<< blk.caption | escapeLatex >>}
+\end{minipage}
+\par\vspace{10pt}
+<% elif blk.type == 'summary' %>
+\needspace{6\baselineskip}
+\ReportSection{1}{1}{Summary}
+\justifying
+<% for p in blk.paragraphs %>
+<< p | richLatex >>\par
+<% endfor %>
+<% endif %>
+<% endfor %>
+<% endfor %>
+
+<# =========================================================================
+   8. REFERENCES
+   ========================================================================= #>
+% @FIELD:references|STEP:7
+\clearpage
+\refstepcounter{chapter}
+\addcontentsline{toc}{chapter}{<< meta.tocReferenceTitle | escapeLatex >>}
+\markboth{<< meta.tocReferenceTitle | upper | escapeLatex >>}{<< meta.tocReferenceTitle | upper | escapeLatex >>}
+
+\noindent{\ReportFontChapterTitle << meta.tocReferenceTitle | upper | escapeLatex >>}\par\vspace{8pt}
+
+\begin{list}{[\arabic{enumi}]}{\usecounter{enumi}\leftmargin=2.4em\itemsep=6pt\topsep=4pt}
+<% for ref in references %>
+  \item\relax <% for part in ref.parts %><% if part.type == 'url' %>\textcolor{LinkColor}{<< part.value | escapeLatexUrl >>}<% else %><< part.value | escapeLatex >><% endif %><% endfor %>
+<% endfor %>
+\end{list}
+
+<# =========================================================================
+   9. APPENDIX CHAPTERS (Optional, rendered cleanly after References)
+   ========================================================================= #>
+<% for app in appendixChapters %>
+<% set chIndex = regularChapters.length + loop.index0 %>
+\ReportPhaseAppendix{<< app.appendixLabel | escapeLatex >>}{<< app.appendixSubtitle | escapeLatex >>}
+
+<% for blk in app.blocks %>
+<% if blk.type == 'heading' %>
+\ReportSection{<< blk.level >>}{<< blk.numbered >>}{<< blk.text | escapeLatex >>}
+<% elif blk.type == 'paragraph' %>
+\justifying
+<% for p in blk.paragraphs %>
+<< p | richLatex >>\par
+<% endfor %>
+<% elif blk.type == 'table' %>
+<% if blk.caption %>
+\needspace{5\baselineskip}
+\begin{center}
+  {\ReportFontTableCaption << blk.caption | escapeLatex >>}
+\end{center}
+\vspace{-4pt}
+<% endif %>
+\begingroup
+\setlength{\tabcolsep}{4.5pt}%
+\setstretch{1.25}%
+\begin{longtable}[c]{|<% for col in blk.colSpecs %>L{<< col >>}|<% endfor %>}
+\hline
+\rowcolor{PhaseTableHeaderBg}
+<% for h in blk.headers %>\textbf{<< h | escapeLatex >>}<% if not loop.last %> & <% endif %><% endfor %> \\
+\hline
+\endfirsthead
+\hline
+\rowcolor{PhaseTableHeaderBg}
+<% for h in blk.headers %>\textbf{<< h | escapeLatex >>}<% if not loop.last %> & <% endif %><% endfor %> \\
+\hline
+\endhead
+<% for row in blk.rows %>
+<% for cell in row %><< cell | richLatex >><% if not loop.last %> & <% endif %><% endfor %> \\
+\hline
+<% endfor %>
+\end{longtable}
+\endgroup
+<% elif blk.type == 'list' %>
+\begin{itemize}
+<% for item in blk.items %>
+  \item\relax << item.text | richLatex >>
+<% endfor %>
+\end{itemize}
+<% elif blk.type == 'figure' %>
+\par\vspace{8pt}
+\noindent
+\begin{minipage}{\textwidth}
+  \centering
+  \ReportIncludeImage{<< blk.maxWidth >>}{<< blk.maxHeight >>}{<< blk.path >>}\par
+  \vspace{6pt}
+  \captionof{figure}{<< blk.caption | escapeLatex >>}
+\end{minipage}
+\par\vspace{10pt}
+<% endif %>
+<% endfor %>
+<% endfor %>
+
+\end{document}

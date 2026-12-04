@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "template": "bgmit-internship-v1",
+    "title": "WEB DEVELOPMENT",
+    "short_title": "WEB DEVELOPMENT INTERNSHIP",
+    "report_type": "Internship",
+    "department": "Computer Science & Engineering",
+    "department_short": "Dept of Computer Science & Engineering",
+    "academic_year": "2025-2026",
+    "semester": "VIII",
+    "degree": "Bachelor of Engineering",
+    "university": {
+      "name": "Visvesvaraya Technological University",
+      "location": "Belagavi",
+      "pincode": "590018"
+    },
+    "college": {
+      "society": "B.V.V. SANGHA'S",
+      "name": "Biluru Gurubasava Mahaswamiji Institute of Technology",
+      "short_name": "BGMIT, Mudhol",
+      "location": "MUDHOL-587313"
+    },
+    "logos": {
+      "university": "assets/sample/vtu-logo.jpg",
+      "college": "assets/sample/bgmit-logo.jpg"
+    },
+    "internship": {
+      "organization": "Edutainer",
+      "industry_supervisor": "Mr. Bunty Deb",
+      "industry_supervisor_role": "Program Coordinator",
+      "internship_coordinator": "Prof. Manjunath S. Gabasavalagi",
+      "certificate_date": "18/05/2026",
+      "university_address": "Jnana Sangama, Machhe, Belagavi 590018"
+    }
+  },
+  "team": [
+    {
+      "name": "Mr. Mohammad Owais Almel",
+      "usn": "2LB22CS028"
+    }
+  ],
+  "guide": {
+    "name": "Prof. Siddaram K Danagar",
+    "designation": "Internship Mentor/Supervisor"
+  },
+  "hod": {
+    "name": "Prof. Varun P. Sarvade",
+    "designation": "Head of the Department",
+    "pronoun": "his"
+  },
+  "principal": {
+    "name": "Dr. Shravankumar B. Kerur",
+    "designation": "Principal",
+    "pronoun": "his"
+  },
+  "abstract": [],
+  "chapters": [
+    {
+      "title": "Introduction",
+      "toc_title": "Introduction",
+      "blocks": [
+        { "type": "heading", "level": 1, "text": "Overview", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Internship Domain", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Objectives of the Internship", "numbered": true },
+        { "type": "heading", "level": 1, "text": "About the Project", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Need for the Project", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Scope of the Project", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Internship Learning Experience", "numbered": true }
+      ]
+    },
+    {
+      "title": "About the Organization",
+      "toc_title": "About the Organization",
+      "blocks": [
+        { "type": "heading", "level": 1, "text": "Introduction to the Organization", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Vision of the Organization", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Domain and Services", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Technologies Used in the Organization", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Organizational Structure", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Internship Environment", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Internship Activities", "numbered": true }
+      ]
+    },
+    {
+      "title": "Objectives of Internship",
+      "toc_title": "Objectives of Internship",
+      "blocks": []
+    },
+    {
+      "title": "Technologies Used",
+      "toc_title": "Technologies Used",
+      "blocks": [
+        { "type": "heading", "level": 1, "text": "HTML (HyperText Markup Language)", "numbered": true },
+        { "type": "heading", "level": 1, "text": "CSS (Cascading Style Sheets)", "numbered": true },
+        { "type": "heading", "level": 1, "text": "JavaScript", "numbered": true },
+        { "type": "heading", "level": 1, "text": "ReactJS", "numbered": true },
+        { "type": "heading", "level": 1, "text": "PHP", "numbered": true },
+        { "type": "heading", "level": 1, "text": "MySQL", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Bootstrap / Tailwind CSS", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Node.js", "numbered": true },
+        { "type": "heading", "level": 1, "text": "REST APIs", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Visual Studio Code", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Atom Editor", "numbered": true },
+        { "type": "heading", "level": 1, "text": "XAMPP Server", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Git and GitHub", "numbered": true }
+      ]
+    },
+    {
+      "title": "Internship Activities",
+      "toc_title": "Internship Activities",
+      "blocks": []
+    },
+    {
+      "title": "Internship Project",
+      "toc_title": "Internship Project",
+      "blocks": [
+        { "type": "heading", "level": 1, "text": "Introduction to the Project", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Problem Statement", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Objectives of the Project", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Technologies Used", "numbered": true },
+        { "type": "heading", "level": 1, "text": "System Architecture", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Modules of the Project", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Workflow", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Module Description", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Project Outcomes", "numbered": true },
+        { "type": "heading", "level": 1, "text": "Screenshots", "numbered": true }
+      ]
+    },
+    {
+      "title": "Learning Experiences",
+      "toc_title": "Learning Experiences",
+      "blocks": []
+    },
+    {
+      "title": "Learning Outcomes",
+      "toc_title": "Learning Outcomes",
+      "blocks": []
+    },
+    {
+      "title": "Conclusion",
+      "toc_title": "Conclusion",
+      "blocks": []
+    }
+  ],
+  "references": []
+}

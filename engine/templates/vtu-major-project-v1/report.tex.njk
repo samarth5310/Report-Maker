@@ -1,0 +1,323 @@
+\documentclass[12pt,a4paper]{report}
+
+\input{<< themePath >>}
+
+\renewcommand{\ReportShortTitle}{<< meta.shortTitleUpper | escapeLatex >>}
+\renewcommand{\ReportFooterLeft}{<< meta.deptShort | escapeLatex >>}
+\renewcommand{\ReportFooterCenter}{<< meta.footerYear | escapeLatex >>}
+
+<% if watermarkText %>
+\DrawReportWatermark{<< watermarkText | escapeLatex >>}
+<% endif %>
+
+\begin{document}
+\pagestyle{empty}
+
+<# =========================================================================
+   1. COVER PAGE (No header/footer, triple-line border)
+   ========================================================================= #>
+% @FIELD:meta.title|STEP:1
+\thispagestyle{empty}
+\DrawReportPageBorder
+
+\begingroup
+\centering
+\setlength{\parskip}{0pt}
+\renewcommand{\arraystretch}{1.0}
+\setstretch{1.12}
+{\ReportFontCoverHeading\color{CoverHeadingColor} << meta.university.name | escapeLatex >>}
+<% if meta.university.locationLine %>\par\vspace{1pt plus 2pt minus 1pt}
+{\ReportFontCoverHeading\color{CoverHeadingColor} << meta.university.locationLine | escapeLatex >>}
+<% endif %>\par\vspace{4pt plus 3pt minus 2pt}
+% @FIELD:meta.logos.university|STEP:3
+\ReportIncludeImage{\ReportUnivLogoWidth}{\ReportUnivLogoHeight}{<< meta.logos.university >>}
+
+\par\vspace{4pt plus 4pt minus 3pt}
+<% if meta.college.society %>
+{\ReportFontCoverHeading\color{CoverHeadingColor} << meta.college.society | escapeLatex >>}\par\vspace{1pt plus 2pt minus 1pt}
+<% endif %>
+{\ReportFontCoverHeading\color{CoverHeadingColor} << meta.college.name | escapeLatex >>}
+<% if meta.college.location %>\par\vspace{1pt plus 2pt minus 1pt}
+{\ReportFontCoverHeading\color{CoverHeadingColor} << meta.college.location | escapeLatex >>}
+<% endif %>\par\vspace{4pt plus 3pt minus 2pt}
+% @FIELD:meta.logos.college|STEP:3
+\ReportIncludeImage{\ReportCollegeLogoWidth}{\ReportCollegeLogoHeight}{<< meta.logos.college >>}
+
+\par\vspace{4pt plus 3pt minus 2pt}
+{\ReportFontCoverHeading\color{CoverHeadingColor} << meta.academicYear | escapeLatex >>}\par\vspace{2pt plus 2pt minus 1pt}
+{\ReportFontCoverHeading\color{DeptColor} << meta.deptHeading | escapeLatex >>}\par\vspace{3pt plus 2pt minus 1pt}
+{\ReportFontCoverHeading\color{BodyColor} << meta.reportType | escapeLatex >> On}\par\vspace{3pt plus 2pt minus 1pt}
+% @FIELD:meta.title|STEP:1
+{\ReportFontCoverHeading\color{TitleColor} \textquotedblleft{}<< meta.title | escapeLatex >>\textquotedblright{}}\par\vspace{3pt plus 2pt minus 1pt}
+{\ReportFontCoverHeading\color{BodyColor} Submitted By}
+
+% @FIELD:team|STEP:2
+\par\vspace{4pt plus 3pt minus 2pt}
+\begin{tabular}{@{}L{0.64\textwidth}@{\hspace{0.04\textwidth}}L{0.26\textwidth}@{}}
+  {\ReportFontCoverTeamHdr\color{TableHeaderGold} NAME} & {\ReportFontCoverTeamHdr\color{TableHeaderGold} USN} \\[2pt]
+  <% for member in team %>
+  {\ReportFontCoverTeamRow\color{TeamMemberColor} << member.fullName | escapeLatex >>} & {\ReportFontCoverTeamRow\color{TeamMemberColor} << member.usn | escapeLatex >>}<% if not loop.last %>\\[1pt]<% endif %>
+  <% endfor %>
+\end{tabular}
+
+% @FIELD:guide|STEP:2
+\par\vspace{4pt plus 1fill minus 2pt}
+{\ReportFontCoverHeading\color{DeptColor} Under the Guidance of}\par\vspace{1pt plus 1pt minus 1pt}
+{\ReportFontCoverHeading\color{DeptColor} << guide.coverName | escapeLatex >>}\par\vspace{1pt plus 1pt minus 1pt}
+{\ReportFontCoverSub\color{DeptColor} << guide.coverDesignation | escapeLatex >>,}\par\vspace{0pt}
+{\ReportFontCoverSub\color{DeptColor} << guide.department | upper | escapeLatex >>}\par\vspace{0pt}
+{\ReportFontCoverSub\color{DeptColor} << meta.college.shortName | escapeLatex >>.}
+\par\vspace{2pt plus 4pt minus 2pt}
+\endgroup
+
+<# =========================================================================
+   2. CERTIFICATE PAGE (No header/footer, triple-line border)
+   ========================================================================= #>
+% @FIELD:meta.title|STEP:1
+\clearpage
+\thispagestyle{empty}
+\DrawReportPageBorder
+
+\begin{center}
+  \setstretch{1.25}
+  <% if meta.college.society %>
+  {\ReportFontCoverHeading\color{CertHeadingColor} << meta.college.society | escapeLatex >>}\\[4pt]
+  <% endif %>
+  {\ReportFontCoverHeading\color{CertHeadingColor} << meta.college.name | escapeLatex >>}
+  <% if meta.college.location %>\\[4pt]
+  {\ReportFontCoverHeading\color{CertHeadingColor} << meta.college.location | escapeLatex >>}
+  <% endif %>\\[12pt]
+  {\ReportFontCoverHeading\color{DeptColor} << meta.deptHeading | escapeLatex >>}\\[12pt]
+  \ReportIncludeImage{\ReportCollegeLogoWidth}{\ReportCollegeLogoHeight}{<< meta.logos.college >>}\\[16pt]
+  {\ReportFontCertTitle\color{CertHeadingColor} CERTIFICATE}
+\end{center}
+
+\vspace{16pt}
+\begingroup
+\ReportFontCertBody
+\setstretch{\ReportLineStretch}
+\justifying
+This is to certify that the << meta.reportWorkPhrase | escapeLatex >> entitled
+\textcolor{CertHeadingColor}{\textquotedblleft{}<< meta.title | escapeLatex >>\textquotedblright{}},
+is a bonafide work carried out by
+\textcolor{DeptColor}{<% for member in team %><< member.fullName | escapeLatex >> USN:<< member.usn | escapeLatex >><% if not loop.last %>, <% endif %><% endfor %>},
+in the partial fulfilment of the award of
+\textcolor{CertHeadingColor}{<< meta.degree | escapeLatex >>} in
+\textcolor{CertHeadingColor}{<< meta.department | upper | escapeLatex >>, << meta.college.shortName | escapeLatex >>}
+from \textcolor{CertHeadingColor}{<< meta.university.inlineName | escapeLatex >>}
+during the year << meta.certYear | escapeLatex >>.
+The << meta.reportWorkPhrase | escapeLatex >> report has been approved as it satisfies the academic requirement in respect of project prescribed for the aforesaid degree.
+\par
+\endgroup
+
+\vfill
+\noindent
+\begin{tabular}{@{}C{0.46\textwidth}@{\hspace{0.08\textwidth}}C{0.46\textwidth}@{}}
+  {\ReportFontCertSigLabel Guide} & {\ReportFontCertSigLabel HOD} \\[4pt]
+  {\ReportFontCertSigName << guide.name | escapeLatex >>} & {\ReportFontCertSigName << hod.name | escapeLatex >>}
+\end{tabular}
+\vspace{24pt}
+
+<# =========================================================================
+   3. ACKNOWLEDGEMENT PAGE
+   ========================================================================= #>
+% @FIELD:acknowledgement_paragraphs|STEP:4
+\clearpage
+\thispagestyle{empty}
+
+\begin{center}
+  {\ReportFontFrontTitle Acknowledgement}
+\end{center}
+\vspace{10pt}
+
+\justifying
+<% if acknowledgementParagraphs.length > 0 %>
+<% for p in acknowledgementParagraphs %>
+<< p | richLatex >>\par
+<% endfor %>
+<% else %>
+The sense of contentment and elation that accompanies the successful completion of the << meta.reportWorkPhrase | escapeLatex >> titled
+\textbf{\textquotedblleft{}<< meta.title | escapeLatex >>\textquotedblright{},}
+would be incomplete without mentioning the names of those people who helped us in accomplishing this work. People whose constant guidance and encouragement resulted in its realization.\par
+
+First and foremost, we deeply express our sincere gratitude to our guide
+\textbf{<< guide.name | escapeLatex >>}, << guide.designation | escapeLatex >>, Department of << guide.department | escapeLatex >>, << meta.college.shortName | escapeLatex >>,
+for << guide.pronoun | escapeLatex >> able guidance and coordination, regular source of encouragement and assistance throughout this work.\par
+
+We would like to thank
+\textbf{<< hod.name | escapeLatex >>}, << hod.designation | escapeLatex >>, << meta.department | escapeLatex >>, << meta.college.shortName | escapeLatex >>,
+for << hod.pronoun | escapeLatex >> valuable suggestions and advice.\par
+
+We would like to thank
+\textbf{<< principal.name | escapeLatex >>}, << principal.designation | escapeLatex >>, << meta.college.shortName | escapeLatex >>,
+for << principal.pronoun | escapeLatex >> moral support towards completion of our << meta.reportWorkPhrase | escapeLatex >>.\par
+
+We thank all Faculty members of Department of << meta.department | escapeLatex >> for their constant support and encouragement.\par
+
+Last, but not the least, we would like to thank our parents and friends who provided us their valuable suggestions.\par
+<% endif %>
+
+% @FIELD:acknowledgement_extra|STEP:4
+<% for extra in acknowledgementExtra %>
+<< extra | richLatex >>\par
+<% endfor %>
+
+<# =========================================================================
+   4. DECLARATION PAGE
+   ========================================================================= #>
+% @FIELD:declaration_text|STEP:4
+\clearpage
+\thispagestyle{empty}
+
+\begin{center}
+  {\ReportFontFrontTitle Declaration}
+\end{center}
+\vspace{10pt}
+
+\justifying
+<% if declarationText %>
+<< declarationText | richLatex >>\par
+<% else %>
+We <% for member in team %><< member.fullName | escapeLatex >> USN: << member.usn | escapeLatex >><% if not loop.last %>, <% endif %><% endfor %>,
+students of << meta.semester | escapeLatex >> semester << meta.degreeShort | escapeLatex >> in << meta.department | escapeLatex >>,
+<< meta.college.declarationName | escapeLatex >>, affiliated to << meta.university.inlineName | escapeLatex >>,
+hereby declare that we have independently carried out << meta.reportTitlePhrase | escapeLatex >>
+\textquotedblleft{}<< meta.title | escapeLatex >>\textquotedblright{},
+and submitted in partial fulfilment of the requirements for the award of degree in << meta.degree | escapeLatex >> during the academic year << meta.certYear | escapeLatex >>.\par
+<% endif %>
+
+\vspace{36pt}
+\noindent
+\begin{tabular}{@{}L{0.58\textwidth}@{\hspace{0.06\textwidth}}L{0.34\textwidth}@{}}
+  {\ReportFontDeclHeader\color{DeclHeaderColor} Name of Students} &
+  {\ReportFontDeclHeader\color{DeclHeaderColor} Signature of Students} \\[12pt]
+  <% for member in team %>
+  << loop.index >>.\hspace{0.6em}<< member.fullName | escapeLatex >> & \rule{45mm}{0.6pt}<% if not loop.last %>\\[10pt]<% endif %>
+  <% endfor %>
+\end{tabular}
+
+<# =========================================================================
+   5. TABLE OF CONTENTS & LIST OF FIGURES (automatic page numbers & dot leaders)
+   ========================================================================= #>
+\ReportPrintContentsAndFigures
+
+<# =========================================================================
+   6. ABSTRACT PAGE
+   ========================================================================= #>
+% @FIELD:abstract|STEP:5
+\clearpage
+\thispagestyle{empty}
+
+\begin{center}
+  {\ReportFontAbstractTitle ABSTRACT}
+\end{center}
+\vspace{8pt}
+
+\justifying
+<% for p in abstractParagraphs %>
+<< p | richLatex >>\par
+<% endfor %>
+
+<# =========================================================================
+   7. CHAPTERS (Main matter starts at Page 1 with running header & footer)
+   ========================================================================= #>
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\pagestyle{reportmain}
+
+<% for ch in chapters %>
+<% set chIndex = loop.index0 %>
+% @FIELD:chapters[<< chIndex >>].title|STEP:6
+\ReportChapter{<< ch.tocTitle | escapeLatex >>}{<< ch.title | escapeLatex >>}
+
+<% for blk in ch.blocks %>
+<% set blkIndex = loop.index0 %>
+% @FIELD:chapters[<< chIndex >>].blocks[<< blkIndex >>]|STEP:6
+<% if blk.type == 'heading' %>
+\ReportSection{<< blk.level >>}{<< blk.numbered >>}{<< blk.text | escapeLatex >>}
+<% elif blk.type == 'paragraph' %>
+\justifying
+<% for p in blk.paragraphs %>
+<< p | richLatex >>\par
+<% endfor %>
+<% elif blk.type == 'list' %>
+<% if blk.style == 'numbered' %>
+\begin{enumerate}
+<% for item in blk.items %>
+  \item\relax <% if item.heading %>\textbf{<< item.heading | escapeLatex >>}\par <% endif %><< item.text | richLatex >>
+<% endfor %>
+\end{enumerate}
+<% else %>
+\begin{itemize}
+<% for item in blk.items %>
+  \item\relax <% if item.heading %>\textbf{<< item.heading | escapeLatex >>}\par <% endif %><< item.text | richLatex >>
+<% endfor %>
+\end{itemize}
+<% endif %>
+<% elif blk.type == 'table' %>
+<% if blk.caption %>
+\needspace{5\baselineskip}
+\noindent\textbf{<< blk.caption | escapeLatex >>}\par\vspace{2pt}
+<% endif %>
+\begingroup
+\setlength{\tabcolsep}{4.5pt}%
+\setstretch{1.25}%
+\begin{longtable}[c]{|<% for col in blk.colSpecs %>L{<< col >>}|<% endfor %>}
+\hline
+<% for h in blk.headers %>\textbf{<< h | escapeLatex >>}<% if not loop.last %> & <% endif %><% endfor %> \\
+\hline
+\endfirsthead
+\hline
+<% for h in blk.headers %>\textbf{<< h | escapeLatex >>}<% if not loop.last %> & <% endif %><% endfor %> \\
+\hline
+\endhead
+<% for row in blk.rows %>
+<% for cell in row %><< cell | richLatex >><% if not loop.last %> & <% endif %><% endfor %> \\
+\hline
+<% endfor %>
+\end{longtable}
+\endgroup
+<% elif blk.type == 'figure' %>
+\par\vspace{10pt}
+\noindent
+\begin{minipage}{\textwidth}
+  \centering
+  \ReportIncludeImage{<< blk.maxWidth >>}{<< blk.maxHeight >>}{<< blk.path >>}\par
+  \vspace{6pt}
+  \captionof{figure}{<< blk.caption | escapeLatex >>}
+\end{minipage}
+\par\vspace{12pt}
+<% elif blk.type == 'summary' %>
+\needspace{8\baselineskip}
+\vspace{6pt}
+\noindent{\ReportFontSection << blk.title | escapeLatex >>}\par\vspace{2pt}
+\justifying
+<% for p in blk.paragraphs %>
+<< p | richLatex >>\par
+<% endfor %>
+<% endif %>
+<% endfor %>
+<% endfor %>
+
+<# =========================================================================
+   8. REFERENCES PAGE
+   ========================================================================= #>
+% @FIELD:references|STEP:7
+\clearpage
+\refstepcounter{chapter}
+\addcontentsline{toc}{chapter}{<< meta.tocReferenceTitle | escapeLatex >>}
+\markboth{<< meta.tocReferenceTitle | upper | escapeLatex >>}{<< meta.tocReferenceTitle | upper | escapeLatex >>}
+
+\begin{center}
+  {\ReportFontFrontTitle << meta.tocReferenceTitle | escapeLatex >>}
+\end{center}
+\vspace{8pt}
+
+\begin{enumerate}
+<% for ref in references %>
+  \item\relax <% for part in ref.parts %><% if part.type == 'url' %>\textcolor{LinkColor}{<< part.value | escapeLatexUrl >>}<% else %><< part.value | escapeLatex >><% endif %><% endfor %>
+<% endfor %>
+\end{enumerate}
+
+\end{document}

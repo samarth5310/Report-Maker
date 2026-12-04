@@ -1,0 +1,16 @@
+{
+  "name": "vtu-render-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dockerized XeLaTeX report render microservice with concurrency queue and MIME sniffing",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@sentry/node": "^11.20.0",
+    "express": "^4.21.2",
+    "sharp": "^0.35.6"
+  }
+}

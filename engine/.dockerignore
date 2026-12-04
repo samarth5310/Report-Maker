@@ -1,0 +1,8 @@
+node_modules
+out.pdf
+*.log
+*.aux
+*.toc
+*.lof
+.git
+.agents

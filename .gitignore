@@ -1,0 +1,24 @@
+# Dependencies & build outputs
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Generated temporary outputs & logs
+*.log
+.DS_Store
+engine/*.pdf
+engine/*.log
+engine/*.aux
+engine/*.toc
+engine/*.lof
+engine/*.out

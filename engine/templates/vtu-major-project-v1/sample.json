@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "template": "vtu-major-project-v1",
+    "title": "DISTRIBUTED ACADEMIC REPORT RENDERING ENGINE",
+    "short_title": "ACADEMIC REPORT ENGINE",
+    "report_type": "Major Project",
+    "department": "Computer Science and Engineering",
+    "department_short": "Dept of Computer Science & Engineering",
+    "academic_year": "2025-2026",
+    "semester": "VIII",
+    "degree": "Bachelor of Engineering",
+    "university": {
+      "name": "Visvesvaraya Technological University",
+      "location": "BELAGAVI",
+      "pincode": "590018"
+    },
+    "college": {
+      "society": "B.V.V. Sangha's",
+      "name": "Biluru Gurubasava Mahaswamiji Institute of Technology",
+      "short_name": "BGMIT, Mudhol",
+      "location": "MUDHOL - 587313"
+    },
+    "logos": {
+      "university": "assets/sample/vtu-logo.jpg",
+      "college": "assets/sample/bgmit-logo.jpg"
+    }
+  },
+  "team": [
+    { "name": "Mr. SAMARTH KULKARNI", "usn": "2LB23CS074" },
+    { "name": "Ms. VEENA PETKAR", "usn": "2LB24CS409" }
+  ],
+  "guide": {
+    "name": "Prof. Ramesh Kumbar",
+    "designation": "Assistant Professor",
+    "department": "Computer Science and Engineering",
+    "pronoun": "his"
+  },
+  "hod": {
+    "name": "Prof. Manjunath Gabasavalagi",
+    "designation": "Head of the Department",
+    "pronoun": "his"
+  },
+  "principal": {
+    "name": "Dr. Shravankumar B. Kerur",
+    "designation": "Principal",
+    "pronoun": "his"
+  },
+  "abstract": [
+    "This Major Project report presents a sandboxed XeLaTeX document generation architecture designed for engineering institutions affiliated with Visvesvaraya Technological University."
+  ],
+  "chapters": [
+    {
+      "title": "Introduction",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Academic project documentation requires strict typography, automated numbering, and reproducible margins across cohorts."
+        },
+        {
+          "type": "figure",
+          "path": "assets/sample/flowchart.jpg",
+          "caption": "System Pipeline Architecture"
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "text": "Visvesvaraya Technological University Project Report Guidelines",
+      "url": "https://vtu.ac.in"
+    }
+  ]
+}

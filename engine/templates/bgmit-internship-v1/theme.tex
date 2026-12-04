@@ -1,0 +1,259 @@
+% =============================================================================
+% BGMIT / VTU Internship Report Theme Configuration
+% Styled after BGMIT Mudhol Internship Report specification (single border,
+% maroon/blue/black cover & certificate, Index of Contents table).
+% =============================================================================
+
+\usepackage[
+  a4paper,
+  top=25.4mm,
+  bottom=25.4mm,
+  left=25.4mm,
+  right=25.4mm,
+  headheight=25pt,
+  headsep=5.0mm,
+  footskip=13.0mm
+]{geometry}
+
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{ragged2e}
+\usepackage{needspace}
+\usepackage{refcount}
+\usepackage[hidelinks]{hyperref}
+
+% --- Font: Tinos (Times New Roman metrics) ---
+\IfFontExistsTF{Tinos}{
+  \setmainfont{Tinos}[Ligatures=TeX]
+}{
+  \IfFileExists{tinos.sty}{
+    \usepackage{tinos}
+  }{
+    \setmainfont{Times New Roman}[Ligatures=TeX]
+  }
+}
+
+% Safe Indian Rupee symbol
+\newcommand{\ReportRupeeFallback}{Rs.~}
+\IfFontExistsTF{Times New Roman}{
+  \newfontfamily\ReportRupeeFont{Times New Roman}
+  \renewcommand{\ReportRupeeFallback}{{\ReportRupeeFont\char"20B9}}
+}{
+  \IfFontExistsTF{DejaVu Sans}{
+    \newfontfamily\ReportRupeeFont{DejaVu Sans}
+    \renewcommand{\ReportRupeeFallback}{{\ReportRupeeFont\char"20B9}}
+  }{
+    \IfFontExistsTF{Segoe UI}{
+      \newfontfamily\ReportRupeeFont{Segoe UI}
+      \renewcommand{\ReportRupeeFallback}{{\ReportRupeeFont\char"20B9}}
+    }{
+      \IfFontExistsTF{Arial}{
+        \newfontfamily\ReportRupeeFont{Arial}
+        \renewcommand{\ReportRupeeFallback}{{\ReportRupeeFont\char"20B9}}
+      }{}
+    }
+  }
+}
+\DeclareRobustCommand{\textrupee}{%
+  \iffontchar\font"20B9
+    \char"20B9%
+  \else
+    \ReportRupeeFallback
+  \fi
+}
+\pdfstringdefDisableCommands{\def\textrupee{INR }}
+
+% --- Palette (matched to Internship Report reference photos) ---
+\definecolor{InternMaroon}{HTML}{A61C1C}
+\definecolor{InternBlue}{HTML}{1D4ED8}
+\definecolor{LinkColor}{HTML}{1D4ED8}
+\definecolor{BodyColor}{HTML}{000000}
+\definecolor{BorderColor}{HTML}{000000}
+
+% --- Spacing & Typography ---
+\newcommand{\ReportLineStretch}{1.42}
+\setstretch{\ReportLineStretch}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\widowpenalty=10000
+\clubpenalty=10000
+
+\newcommand{\ReportFontCoverTop}{\fontsize{13}{18}\selectfont\bfseries}
+\newcommand{\ReportFontCoverSub}{\fontsize{12}{16.5}\selectfont\bfseries}
+\newcommand{\ReportFontCoverDept}{\fontsize{11.5}{16}\selectfont\bfseries}
+\newcommand{\ReportFontCoverOrg}{\fontsize{12}{17}\selectfont\bfseries}
+\newcommand{\ReportFontCertHeader}{\fontsize{12}{16.5}\selectfont\bfseries}
+\newcommand{\ReportFontCertTitle}{\fontsize{13}{17}\selectfont\normalfont}
+\newcommand{\ReportFontFrontTitle}{\fontsize{14}{19}\selectfont\bfseries}
+\newcommand{\ReportFontChapterLabel}{\fontsize{16}{21}\selectfont\bfseries}
+\newcommand{\ReportFontChapterTitle}{\fontsize{15}{20}\selectfont\bfseries}
+\newcommand{\ReportFontSection}{\fontsize{13}{17}\selectfont\bfseries}
+\newcommand{\ReportFontSubsection}{\fontsize{12}{16}\selectfont\bfseries}
+\newcommand{\ReportFontSubsubsection}{\fontsize{12}{16}\selectfont\bfseries}
+\newcommand{\ReportFontCaption}{\fontsize{12}{16}\selectfont\bfseries}
+\newcommand{\ReportFontHeaderFooter}{\fontsize{11}{14}\selectfont\normalfont}
+
+\newcommand{\ReportUnivLogoWidth}{28.0mm}
+\newcommand{\ReportUnivLogoHeight}{28.0mm}
+\newcommand{\ReportCollegeLogoWidth}{32.0mm}
+\newcommand{\ReportCollegeLogoHeight}{30.0mm}
+\newcommand{\ReportFigureMaxWidth}{0.95\textwidth}
+\newcommand{\ReportFigureMaxHeight}{0.65\textheight}
+
+% --- Single-Line Page Border (front matter & Index of Contents) ---
+\newcommand{\ReportBorderInset}{22pt}
+\newcommand{\DrawInternshipPageBorder}{%
+  \AddToShipoutPictureBG*{%
+    \begin{tikzpicture}[remember picture, overlay]
+      \draw[BorderColor, line width=1.1pt]
+        ([xshift=\ReportBorderInset, yshift=-\ReportBorderInset]current page.north west)
+        rectangle
+        ([xshift=-\ReportBorderInset, yshift=\ReportBorderInset]current page.south east);
+    \end{tikzpicture}%
+  }%
+}
+\newcommand{\DrawInternshipPageBorderStart}{%
+  \AddToShipoutPictureBG{%
+    \begin{tikzpicture}[remember picture, overlay]
+      \draw[BorderColor, line width=1.1pt]
+        ([xshift=\ReportBorderInset, yshift=-\ReportBorderInset]current page.north west)
+        rectangle
+        ([xshift=-\ReportBorderInset, yshift=\ReportBorderInset]current page.south east);
+    \end{tikzpicture}%
+  }%
+}
+\newcommand{\DrawInternshipPageBorderStop}{\ClearShipoutPictureBG}
+
+% --- Diagonal Preview Watermark ---
+\newcommand{\DrawReportWatermark}[1]{%
+  \AddToShipoutPictureFG{%
+    \begin{tikzpicture}[remember picture, overlay]
+      \node[
+        rotate=45,
+        scale=3.8,
+        text=gray!70!black,
+        opacity=0.16,
+        font=\bfseries,
+        align=center
+      ] at (current page.center) {#1};
+    \end{tikzpicture}%
+  }%
+}
+
+% --- Safe Image Scaling ---
+\newsavebox{\reportimgbox}
+\newcommand{\ReportIncludeImage}[3]{%
+  \sbox{\reportimgbox}{\includegraphics{#3}}%
+  \ifdim\wd\reportimgbox>#1%
+    \sbox{\reportimgbox}{\includegraphics[width=#1,keepaspectratio]{#3}}%
+  \fi
+  \ifdim\ht\reportimgbox>#2%
+    \sbox{\reportimgbox}{\includegraphics[height=#2,keepaspectratio]{#3}}%
+  \fi
+  \usebox{\reportimgbox}%
+}
+
+% --- Automatic Chapter Start-End Page Range ---
+\newcommand{\ReportChapPageRange}[1]{%
+  \ifnum\getpagerefnumber{chapstart#1}=0\relax
+    --%
+  \else
+    \ifnum\getpagerefnumber{chapstart#1}=\getpagerefnumber{chapend#1}\relax
+      \getpagerefnumber{chapstart#1}%
+    \else
+      \getpagerefnumber{chapstart#1}--\getpagerefnumber{chapend#1}%
+    \fi
+  \fi
+}
+
+% --- Running Header & Footer (Main Matter) ---
+\newcommand{\ReportShortTitle}{}
+\newcommand{\ReportFooterLeft}{}
+\newcommand{\ReportFooterCenter}{}
+
+\fancypagestyle{reportmain}{%
+  \fancyhf{}%
+  \fancyhead[L]{\ReportFontHeaderFooter\ReportShortTitle}%
+  \fancyfoot[C]{\ReportFontHeaderFooter\makebox[\textwidth][s]{\ReportFooterLeft\hfill\ReportFooterCenter\hfill Page \textbar{} \thepage}}%
+  \renewcommand{\headrulewidth}{1.6pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{\color{BorderColor}\leaders\hrule height \headrulewidth\hfill}}%
+  \renewcommand{\footrulewidth}{1.4pt}%
+  \renewcommand{\footrule}{%
+    \hbox to\headwidth{\color{BorderColor}\leaders\hrule height \footrulewidth\hfill}\vspace{3pt}%
+  }%
+}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+
+\setcounter{secnumdepth}{3}
+\renewcommand{\figurename}{Fig}
+\renewcommand{\thefigure}{\thechapter.\arabic{figure}}
+\captionsetup{
+  font={bf},
+  labelfont={bf},
+  textfont={bf},
+  labelsep=space,
+  justification=centering,
+  singlelinecheck=false,
+  hypcap=false
+}
+\DeclareCaptionFont{reportcap}{\ReportFontCaption}
+\captionsetup{font=reportcap}
+
+% --- Chapter & Section Macros ---
+\newcommand{\ReportChapter}[2]{% #1=TOC title, #2=Display uppercase title
+  \clearpage
+  \refstepcounter{chapter}%
+  \setcounter{section}{0}%
+  \setcounter{subsection}{0}%
+  \setcounter{figure}{0}%
+  \markboth{#2}{#2}%
+  \begin{center}
+    {\ReportFontChapterLabel Chapter \thechapter}\\[4pt]
+    {\ReportFontChapterTitle #2}
+  \end{center}
+  \vspace{6pt}%
+}
+
+\newcommand{\ReportSection}[3]{% #1=level(1|2|3), #2=numbered(1|0), #3=title
+  \needspace{4\baselineskip}%
+  \ifnum#1=1
+    \ifnum#2=1
+      \refstepcounter{section}%
+      \vspace{5pt}\noindent{\ReportFontSection \thesection\hspace{0.6em}#3}\par\vspace{2pt}%
+    \else
+      \vspace{5pt}\noindent{\ReportFontSection #3}\par\vspace{2pt}%
+    \fi
+  \else\ifnum#1=2
+    \ifnum#2=1
+      \refstepcounter{subsection}%
+      \vspace{4pt}\noindent{\ReportFontSubsection \thesubsection\hspace{0.6em}#3}\par\vspace{2pt}%
+    \else
+      \vspace{4pt}\noindent{\ReportFontSubsection #3}\par\vspace{2pt}%
+    \fi
+  \else
+    \vspace{3pt}\noindent{\ReportFontSubsubsection #3}\par\vspace{1pt}%
+  \fi\fi
+}
+
+\setlist[itemize]{leftmargin=2.2em, itemsep=3pt, topsep=3pt, parsep=0pt}
+\setlist[enumerate]{leftmargin=2.2em, itemsep=4pt, topsep=4pt, parsep=0pt}
+
+\setlength{\arrayrulewidth}{0.6pt}
+\renewcommand{\arraystretch}{1.35}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\Centering\arraybackslash}p{#1}}

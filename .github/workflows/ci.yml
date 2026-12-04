@@ -1,0 +1,104 @@
+name: CI — Engine, Render Service, Visual Regression & Web App
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  engine-tests:
+    name: Engine Unit, Schema, Escape & Visual Regression Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: engine/package-lock.json
+
+      - name: Install XeLaTeX & Tinos Fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            fontconfig fonts-croscore fonts-dejavu-core \
+            texlive-xetex texlive-latex-recommended texlive-latex-extra \
+            texlive-pictures texlive-fonts-recommended
+          sudo fc-cache -f
+
+      - name: Install engine dependencies
+        working-directory: engine
+        run: npm ci
+
+      - name: Run unit, escaping, schema & visual regression tests
+        working-directory: engine
+        env:
+          REQUIRE_VISUAL_REGRESSION: "1"
+          VISUAL_DIFF_THRESHOLD: "0.025"
+        run: npm test
+
+  render-service-tests:
+    name: Render Service Security, Queue & API Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install XeLaTeX & Tinos Fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            fontconfig fonts-croscore fonts-dejavu-core \
+            texlive-xetex texlive-latex-recommended texlive-latex-extra \
+            texlive-pictures texlive-fonts-recommended
+          sudo fc-cache -f
+
+      - name: Install dependencies
+        run: |
+          cd engine && npm ci --omit=dev
+          cd ../render-service && npm install
+
+      - name: Run render-service API tests
+        working-directory: render-service
+        run: npm test
+
+  web-checks:
+    name: Web Lint, Typecheck, Unit Tests & Production Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install web & engine validator deps
+        run: |
+          cd engine && npm ci --omit=dev
+          cd ../web && npm ci
+
+      - name: Run ESLint
+        working-directory: web
+        run: npm run lint
+
+      - name: TypeScript check
+        working-directory: web
+        run: npx tsc --noEmit
+
+      - name: Run web unit & RLS policy audit tests
+        working-directory: web
+        run: npm test
+
+      - name: Build Next.js production bundle
+        working-directory: web
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: example-ci-anon-key
+        run: npm run build

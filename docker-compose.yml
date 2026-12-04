@@ -1,0 +1,76 @@
+networks:
+  app_public:
+    driver: bridge
+  render_internal:
+    driver: bridge
+    internal: true # Air-gapped: render-service has ZERO external internet egress
+
+services:
+  render-service:
+    build:
+      context: .
+      dockerfile: render-service/Dockerfile
+    networks:
+      - render_internal
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=512m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: 1.5
+    mem_limit: 1024m
+    environment:
+      PORT: "4000"
+      ENGINE_DIR: "/app/engine"
+      ALLOWED_ORIGINS: "${APP_ORIGIN:-http://localhost:3000}"
+      RENDER_SERVICE_TOKEN: "${RENDER_SERVICE_TOKEN:-change-me-shared-secret}"
+      RENDER_CONCURRENCY: "${RENDER_CONCURRENCY:-2}"
+      RENDER_MAX_QUEUE: "${RENDER_MAX_QUEUE:-20}"
+      RENDER_IP_RATE_MAX: "${RENDER_IP_RATE_MAX:-60}"
+      RENDER_IP_RATE_WINDOW_MS: "${RENDER_IP_RATE_WINDOW_MS:-60000}"
+      XELATEX_TIMEOUT_MS: "${XELATEX_TIMEOUT_MS:-30000}"
+      RENDER_TIMEOUT_MS: "${RENDER_TIMEOUT_MS:-35000}"
+      RENDER_SENTRY_DSN: "${RENDER_SENTRY_DSN:-}"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:4000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: "${NEXT_PUBLIC_SUPABASE_URL}"
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: "${NEXT_PUBLIC_SUPABASE_ANON_KEY}"
+        NEXT_PUBLIC_SENTRY_DSN: "${NEXT_PUBLIC_SENTRY_DSN:-}"
+    networks:
+      - app_public
+      - render_internal
+    ports:
+      - "3000:3000"
+    depends_on:
+      render-service:
+        condition: service_healthy
+    environment:
+      NEXT_PUBLIC_SUPABASE_URL: "${NEXT_PUBLIC_SUPABASE_URL}"
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: "${NEXT_PUBLIC_SUPABASE_ANON_KEY}"
+      SUPABASE_SERVICE_ROLE_KEY: "${SUPABASE_SERVICE_ROLE_KEY:-}"
+      RENDER_SERVICE_URL: "http://render-service:4000"
+      RENDER_SERVICE_TOKEN: "${RENDER_SERVICE_TOKEN:-change-me-shared-secret}"
+      RENDER_SERVICE_INTERNAL_ONLY: "true"
+      FREE_CREDITS: "${FREE_CREDITS:-1}"
+      RATE_LIMIT_PREVIEWS_PER_HOUR: "${RATE_LIMIT_PREVIEWS_PER_HOUR:-10}"
+      MAX_REPORTS_PER_USER: "${MAX_REPORTS_PER_USER:-20}"
+      MAX_IMAGES_PER_REPORT: "${MAX_IMAGES_PER_REPORT:-40}"
+      REQUIRE_EMAIL_VERIFIED_FOR_EXPORT: "${REQUIRE_EMAIL_VERIFIED_FOR_EXPORT:-false}"
+      CRON_SECRET: "${CRON_SECRET:-}"
+      PDF_RETENTION_DAYS: "${PDF_RETENTION_DAYS:-30}"
+      ORPHAN_ASSET_HOURS: "${ORPHAN_ASSET_HOURS:-24}"
+      NEXT_PUBLIC_SENTRY_DSN: "${NEXT_PUBLIC_SENTRY_DSN:-}"
+      SENTRY_DSN: "${SENTRY_DSN:-}"
+    restart: unless-stopped

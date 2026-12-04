@@ -1,0 +1,35 @@
+{
+  "name": "vtu-report-engine",
+  "version": "1.0.0",
+  "description": "CLI report engine that validates JSON project data and compiles VTU/college project reports to PDF via Nunjucks and XeLaTeX.",
+  "main": "generate.js",
+  "bin": {
+    "vtu-report": "./generate.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:unit": "node --test test/escapeLatex.test.js test/validate.test.js test/renderTex.test.js test/phase2.test.js",
+    "test:visual": "node --test test/visualRegression.test.js",
+    "visual:update": "node scripts/update-visual-baselines.js",
+    "render:sample": "node scripts/render-sample.js"
+  },
+  "keywords": [
+    "latex",
+    "xelatex",
+    "pdf",
+    "nunjucks",
+    "vtu",
+    "report-generator"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "nunjucks": "^3.2.4"
+  },
+  "devDependencies": {
+    "mupdf": "^1.28.6",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0"
+  }
+}

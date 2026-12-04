@@ -1,0 +1,354 @@
+{
+  "meta": {
+    "template": "bgmit-final-year-phase2-v1",
+    "title": "Smart Campus Microgrid and Solar Load Forecasting System Using Edge IoT",
+    "short_title": "Smart Campus Microgrid and Solar Load Forecasting System Using Edge IoT",
+    "report_type": "Project Phase-2 Report",
+    "department": "Computer Science and Engineering",
+    "department_short": "Dept. of CSE, BGMIT, Mudhol",
+    "academic_year": "2026-2027",
+    "academic_year_short": "2026-27",
+    "semester": "VIII",
+    "degree": "Bachelor of Engineering",
+    "degree_short": "B.E",
+    "university": {
+      "name": "Visvesvaraya Technological University",
+      "location": "Belagavi, Karnataka",
+      "pincode": "590018",
+      "inline_name": "Visvesvaraya Technological University, Belagavi"
+    },
+    "college": {
+      "society": "B.V.V. Sangha's",
+      "name": "Biluru Gurubasava Mahaswamiji Institute of Technology",
+      "short_name": "BGMIT, Mudhol",
+      "declaration_name": "B.V.V. Sangha's Biluru Gurubasava Mahaswamiji Institute of Technology, Mudhol",
+      "location": "Mudhol-587313"
+    },
+    "logos": {
+      "university": "../../assets/sample/vtu-logo.jpg",
+      "college": "../../assets/sample/bgmit-logo.jpg"
+    }
+  },
+  "team": [
+    { "salutation": "Mr.", "name": "Rohan S. Kulkarni", "usn": "2LB23CS014" },
+    { "salutation": "Ms.", "name": "Aishwarya M. Patil", "usn": "2LB23CS022" },
+    { "salutation": "Mr.", "name": "Kartik R. Deshpande", "usn": "2LB23CS031" },
+    { "salutation": "Ms.", "name": "Sneha V. Joshi", "usn": "2LB23CS045" }
+  ],
+  "guide": {
+    "name": "Prof. Siddaram K. Danagar",
+    "designation": "Assistant Professor",
+    "department": "Computer Science and Engineering",
+    "pronoun": "his"
+  },
+  "coordinator": {
+    "name": "Prof. Manjunath S. Gabasavalagi",
+    "designation": "Project Coordinator",
+    "pronoun": "his"
+  },
+  "hod": {
+    "name": "Prof. Varun P. Sarvade",
+    "designation": "Head of the Department",
+    "pronoun": "his"
+  },
+  "principal": {
+    "name": "Dr. Shravankumar B. Kerur",
+    "designation": "Principal",
+    "pronoun": "his"
+  },
+  "abstract": [
+    "Educational campuses experience significant daytime electricity peaks due to laboratory equipment, HVAC units, and academic block lighting, while rooftop solar generation fluctuates with cloud cover and seasonal irradiance. Without coordinated forecasting and automated load scheduling, campuses underutilize generated solar energy and incur avoidable peak demand charges.",
+    "This project presents an integrated Smart Campus Microgrid and Solar Load Forecasting System built on Edge IoT telemetry nodes, Python-based time-series forecasting, and a real-time Streamlit and SQLite decision dashboard. Real-time sensor streams from academic feeders, battery banks, and weather stations are aggregated at minute-level intervals and evaluated using Gradient Boosted and LSTM hybrid forecasting models.",
+    "In comparative evaluation across 90 days of campus feeder telemetry across three academic blocks, the forecasting pipeline achieves a Mean Absolute Percentage Error (MAPE) of 4.6% on 24-hour solar generation horizons and reduces peak grid import by 18.4% through automated non-critical load shifting."
+  ],
+  "chapters": [
+    {
+      "title": "Introduction",
+      "blocks": [
+        { "type": "heading", "level": 1, "numbered": true, "text": "Overview of Smart Campus Microgrids" },
+        {
+          "type": "paragraph",
+          "text": "Modern engineering institutions increasingly rely on distributed rooftop photovoltaic (PV) arrays and battery energy storage systems (BESS) to offset daytime power consumption. A microgrid coordinates these local energy sources alongside utility grid feeds to preserve stability, reduce operational energy bills, and maintain uninterrupted laboratory supply during voltage fluctuations."
+        },
+        { "type": "heading", "level": 1, "numbered": true, "text": "Background and Motivation" },
+        {
+          "type": "paragraph",
+          "text": "At B.V.V. Sangha's Biluru Gurubasava Mahaswamiji Institute of Technology (BGMIT), Mudhol, electricity consumption varies sharply between lecture hours, practical lab sessions, and examination schedules. Fixed timer switches cannot respond dynamically to passing cloud transients or sudden lab demand spikes, motivating an edge-assisted forecasting and load optimization workflow."
+        },
+        { "type": "heading", "level": 1, "numbered": true, "text": "Edge IoT Load Monitoring" },
+        {
+          "type": "paragraph",
+          "text": "Low-cost smart metering nodes placed at block distribution panels sample voltage, current, power factor, and ambient solar irradiance. The edge gateway filters noisy spikes locally before forwarding summarized frames over MQTT and HTTP to the campus server, as illustrated in Fig. 1.1."
+        },
+        {
+          "type": "figure",
+          "path": "../../assets/sample/flowchart.jpg",
+          "caption": "High-Level Edge IoT Telemetry and Forecasting Workflow"
+        },
+        { "type": "heading", "level": 1, "numbered": true, "text": "Objectives of the Project" },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            "Design an end-to-end telemetry ingestion schema for campus rooftop PV inverters and block smart meters.",
+            "Build short-term solar irradiance and feeder demand forecasting models using Python and Scikit-Learn.",
+            "Implement rule-assisted battery dispatch and non-critical HVAC load scheduling alerts.",
+            "Provide an interactive Streamlit dashboard backed by SQLite for live visualization and historical audit."
+          ]
+        },
+        { "type": "heading", "level": 1, "numbered": true, "text": "Scope of the Project" },
+        {
+          "type": "paragraph",
+          "text": "The scope covers telemetry acquisition across three simulated and instrumented academic feeders, 24-hour ahead forecasting, battery state-of-charge supervision, and automated daily energy audit reporting for campus facility administrators."
+        },
+        { "type": "heading", "level": 1, "numbered": true, "text": "Organization of the Report" },
+        {
+          "type": "paragraph",
+          "text": "This report is organized into ten chapters covering Introduction, Literature Survey, Problem Statement, Proposed Solution, System Design and Implementation, Tools and Technologies, System Architecture, Implementation Details, Experimental Analysis, and Conclusion & Future Directions, followed by References and Appendix A."
+        }
+      ]
+    },
+    {
+      "title": "Literature Survey",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Prior research on campus microgrids, photovoltaic power forecasting, and IoT energy management systems was reviewed from IEEE Xplore, Springer, and Elsevier journals. Key methodologies and their limitations are summarized in Table 2.1."
+        },
+        { "type": "heading", "level": 1, "numbered": true, "text": "Photovoltaic Output Forecasting Models" },
+        {
+          "type": "paragraph",
+          "text": "Classical ARIMA and persistence models offer low computational overhead for clear-sky days but degrade rapidly during monsoon cloud transients. Machine learning models incorporating ambient temperature, humidity, and lagged power features improve short-horizon accuracy significantly."
+        },
+        { "type": "heading", "level": 1, "numbered": true, "text": "Edge-Assisted Building Energy Management" },
+        {
+          "type": "paragraph",
+          "text": "IoT-enabled gateways permit local threshold verification so circuit anomalies and reactive power dips can be flagged immediately even if central Wi-Fi links experience brief congestion."
+        },
+        { "type": "heading", "level": 1, "numbered": true, "text": "Summary of Literature Survey" },
+        {
+          "type": "table",
+          "caption": "Table 2.1: Summary of Literature Survey",
+          "headers": ["Sl. No.", "Research Work", "Year", "Contribution", "Limitation"],
+          "rows": [
+            ["1", "Persistence & ARIMA Solar Models (Kumar et al.)", "2021", "Baseline 1-hour PV prediction", "High error on cloudy days"],
+            ["2", "LSTM Weather-Aware Microgrids (Zhang et al.)", "2022", "Captured nonlinear irradiance sequences", "Heavy GPU training footprint"],
+            ["3", "MQTT Edge Smart Metering (Patil & Rao)", "2023", "Reliable block-level packet buffering", "Lacks automated scheduling rules"],
+            ["4", "Campus BESS Dispatch Optimization (Singh et al.)", "2024", "Peak tariff reduction via MILP", "Requires fixed tariff forecasts"]
+          ]
+        },
+        { "type": "heading", "level": 1, "numbered": true, "text": "Research Gaps" },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            "Existing forecasting notebooks rarely integrate directly with lightweight campus operator dashboards.",
+            "Few studies combine real-time anomaly detection with battery dispatch simulation for Indian institutional tariffs."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Problem Statement",
+      "blocks": [
+        { "type": "heading", "level": 1, "numbered": true, "text": "Problem Statement" },
+        {
+          "type": "paragraph",
+          "text": "Unmonitored academic feeders suffer from synchronized afternoon demand spikes, reactive power penalties, and suboptimal battery charge-discharge cycles. Campus facility teams lack a unified, automated platform capable of forecasting next-day solar availability alongside block-level load demand to minimize peak utility grid imports."
+        },
+        { "type": "summary", "text": "This chapter defined the operational gap between rooftop PV generation and academic block consumption, establishing the requirements for an edge-to-cloud forecasting and dispatch advisory platform." }
+      ]
+    },
+    {
+      "title": "Proposed Solution",
+      "blocks": [
+        { "type": "heading", "level": 1, "numbered": true, "text": "Overview of the Methodology" },
+        {
+          "type": "paragraph",
+          "text": "The proposed solution pairs Edge IoT telemetry collectors with a dual-stage Python forecasting engine. Sensor readings are cleaned for missing timestamps, enriched with rolling solar averages, and passed into a calibrated Gradient Boosted Regressor alongside a rule-based dispatch scheduler."
+        },
+        { "type": "heading", "level": 1, "numbered": true, "text": "Dataset Design" },
+        {
+          "type": "table",
+          "caption": "Table 4.1: Composition of the Telemetry Dataset",
+          "headers": ["Feeder / Source", "Sampling Interval", "Records Collected", "Primary Attributes"],
+          "rows": [
+            ["CSE Lab Block Feeder", "5 Minutes", "25,920", "kW, kVA, Power Factor, Voltage"],
+            ["Rooftop 100kWp Solar Array", "5 Minutes", "25,920", "DC Power, AC Yield, Irradiance"],
+            ["Central Battery Bank (BESS)", "5 Minutes", "25,920", "State of Charge (%), Charge Current"],
+            ["Weather Telemetry Station", "15 Minutes", "8,640", "Ambient Temp, Cloud Index, Humidity"]
+          ]
+        },
+        { "type": "heading", "level": 1, "numbered": true, "text": "Evaluation Metrics" },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            "Mean Absolute Percentage Error (MAPE) for solar output and feeder load predictions.",
+            "Root Mean Square Error (RMSE) in kW across peak campus hours (10:00 AM to 4:00 PM).",
+            "Self-Consumption Ratio measuring solar energy utilized locally without grid export loss."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "System Design and Implementation",
+      "blocks": [
+        { "type": "heading", "level": 1, "numbered": true, "text": "Hardware Requirements" },
+        {
+          "type": "table",
+          "caption": "Table 5.1: Hardware Requirements",
+          "headers": ["Component", "Minimum Specification"],
+          "rows": [
+            ["Processor", "Intel Core i5 / AMD Ryzen 5 or above"],
+            ["Memory (RAM)", "8 GB DDR4 or above"],
+            ["Storage", "256 GB NVMe / SSD"],
+            ["Edge Node", "ESP32 / Raspberry Pi 4 Gateway with RS-485 Modbus interface"]
+          ]
+        },
+        { "type": "heading", "level": 1, "numbered": true, "text": "Software Requirements" },
+        {
+          "type": "table",
+          "caption": "Table 5.2: Software Requirements",
+          "headers": ["Component", "Technology Selected"],
+          "rows": [
+            ["Operating System", "Windows 11 / Ubuntu 22.04 LTS"],
+            ["Programming Language", "Python 3.11"],
+            ["Dashboard Framework", "Streamlit"],
+            ["Database", "SQLite 3"]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Tools and Technologies Used",
+      "blocks": [
+        { "type": "heading", "level": 1, "numbered": true, "text": "Python & Scientific Stack" },
+        {
+          "type": "paragraph",
+          "text": "Python serves as the core backend language, leveraging Pandas and NumPy for rolling time-window feature engineering and Scikit-Learn for regression training."
+        },
+        { "type": "heading", "level": 1, "numbered": true, "text": "Streamlit & SQLite" },
+        {
+          "type": "paragraph",
+          "text": "Streamlit renders interactive feeder load curves and schedule recommendations, while SQLite persists historical predictions and anomaly alerts in a single portable database file."
+        }
+      ]
+    },
+    {
+      "title": "System Design",
+      "blocks": [
+        { "type": "heading", "level": 1, "numbered": true, "text": "Architectural Overview" },
+        {
+          "type": "paragraph",
+          "text": "The architecture separates Edge Acquisition, Forecasting Pipeline, Dispatch Engine, and Presentation Dashboard into independent modules, as shown in Fig. 7.1."
+        },
+        {
+          "type": "figure",
+          "path": "../../assets/sample/fig-home.png",
+          "caption": "Dashboard Telemetry Overview Interface"
+        },
+        { "type": "heading", "level": 1, "numbered": true, "text": "Database Design" },
+        {
+          "type": "table",
+          "caption": "Table 7.1: Core Tables in SQLite Database",
+          "headers": ["Table Name", "Purpose"],
+          "rows": [
+            ["feeders", "Registers building distribution panels and rated kW capacity"],
+            ["telemetry_logs", "Stores timestamped voltage, current, solar irradiance, and load"],
+            ["forecasts", "Caches 24-hour ahead predicted generation and feeder demand"],
+            ["dispatch_events", "Logs automated battery and HVAC shift advisories"]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Implementation Details",
+      "blocks": [
+        { "type": "heading", "level": 1, "numbered": true, "text": "Modules of the System" },
+        {
+          "type": "paragraph",
+          "text": "The system comprises four primary modules: Telemetry Collector, Forecasting Engine, Battery Dispatch Optimizer, and Operator Dashboard."
+        },
+        { "type": "heading", "level": 1, "numbered": true, "text": "Implementation Plan" },
+        {
+          "type": "table",
+          "caption": "Table 8.1: Phase-2 Implementation Schedule",
+          "headers": ["Phase", "Work Completed", "Duration"],
+          "rows": [
+            ["1", "Literature survey and campus load audit", "2 weeks"],
+            ["2", "Edge telemetry schema and data cleaning", "2 weeks"],
+            ["3", "Forecasting model calibration and backtesting", "3 weeks"],
+            ["4", "Streamlit dashboard and BESS dispatch integration", "3 weeks"]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Experimental Analysis",
+      "blocks": [
+        { "type": "heading", "level": 1, "numbered": true, "text": "Experimental Setup & Results" },
+        {
+          "type": "paragraph",
+          "text": "Backtesting over three months of campus feeder profiles confirmed consistent accuracy gains over persistence baselines. Comparative results are listed in Table 9.1."
+        },
+        {
+          "type": "table",
+          "caption": "Table 9.1: Forecasting Model Comparison",
+          "headers": ["Model", "Solar MAPE (%)", "Load RMSE (kW)", "Peak Grid Reduction (%)"],
+          "rows": [
+            ["Persistence Baseline", "14.8%", "18.4 kW", "4.1%"],
+            ["ARIMA (Time-Series)", "9.6%", "13.2 kW", "9.5%"],
+            ["Gradient Boosted + Edge Features", "4.6%", "6.9 kW", "18.4%"]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Conclusion and Future Directions",
+      "blocks": [
+        { "type": "heading", "level": 1, "numbered": true, "text": "Conclusion" },
+        {
+          "type": "paragraph",
+          "text": "The Smart Campus Microgrid and Solar Load Forecasting System provides institutional energy managers with accurate day-ahead solar yield predictions and actionable peak-shaving alerts. Deployed using lightweight open-source tools, the workflow lowers grid dependency and improves renewable energy self-consumption."
+        },
+        { "type": "heading", "level": 1, "numbered": true, "text": "Future Directions" },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            "Integrate bidirectional Electric Vehicle (EV) campus charging scheduling.",
+            "Deploy automated Modbus relay actuation for non-critical chiller banks under safety interlocks."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Appendix A: Sample Edge Telemetry Payloads",
+      "is_appendix": true,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "This appendix documents representative telemetry frames recorded from the academic feeder nodes during evaluation runs."
+        },
+        {
+          "type": "table",
+          "caption": "Table A.1: Sample Campus Feeder Readings",
+          "headers": ["Sl. No.", "Node ID", "Solar Yield (kW)", "Feeder Load (kW)", "Recommended Action"],
+          "rows": [
+            ["1", "CSE-BLK-01", "68.4", "54.2", "Charge Campus BESS (+14.2 kW surplus)"],
+            ["2", "MECH-LAB-02", "41.0", "63.5", "Discharge BESS to cap utility import"],
+            ["3", "LIB-BLOCK-03", "59.2", "49.8", "Maintain normal grid-tie balance"]
+          ]
+        }
+      ]
+    }
+  ],
+  "references": [
+    "IEEE Standard 1547-2018, \"Standard for Interconnection and Interoperability of Distributed Energy Resources\", IEEE Power and Energy Society, 2018.",
+    "A. Kumar and S. Verma, \"Short-Term Solar Irradiance Forecasting Using Ensemble Regression\", IEEE Transactions on Sustainable Energy, vol. 13, no. 2, pp. 412-421, 2022.",
+    "R. Patil and M. Deshmukh, \"IoT-Enabled Microgrid Energy Monitoring Using MQTT Gateways\", Proc. IEEE SmartGridComm, 2023.",
+    "Streamlit Documentation. Available: https://docs.streamlit.io",
+    "Scikit-Learn User Guide: Gradient Boosting Regressor. Available: https://scikit-learn.org"
+  ]
+}

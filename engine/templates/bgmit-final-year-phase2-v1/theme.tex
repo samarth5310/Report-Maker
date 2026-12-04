@@ -1,0 +1,302 @@
+% =============================================================================
+% BGMIT Mudhol / VTU Final Year Project Phase-2 Report Theme
+% Matches the reference Phase-2 layout (colors, single front border, typography,
+% right-aligned mixed-case header rule, Page. N footer, ice-blue table headers).
+% =============================================================================
+
+\usepackage[
+  a4paper,
+  top=23mm,
+  bottom=23mm,
+  left=23mm,
+  right=23mm,
+  headheight=24pt,
+  headsep=5.0mm,
+  footskip=12.0mm
+]{geometry}
+
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{tocloft}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{ragged2e}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+% --- Font Configuration: Tinos (Times New Roman metrics) ---
+\IfFontExistsTF{Tinos}{
+  \setmainfont{Tinos}[Ligatures=TeX]
+}{
+  \IfFileExists{tinos.sty}{
+    \usepackage{tinos}
+  }{
+    \setmainfont{Times New Roman}[Ligatures=TeX]
+  }
+}
+
+% Safe Indian Rupee symbol
+\newcommand{\ReportRupeeFallback}{Rs.~}
+\IfFontExistsTF{Times New Roman}{
+  \newfontfamily\ReportRupeeFont{Times New Roman}
+  \renewcommand{\ReportRupeeFallback}{{\ReportRupeeFont\char"20B9}}
+}{
+  \IfFontExistsTF{DejaVu Sans}{
+    \newfontfamily\ReportRupeeFont{DejaVu Sans}
+    \renewcommand{\ReportRupeeFallback}{{\ReportRupeeFont\char"20B9}}
+  }{
+    \IfFontExistsTF{Arial}{
+      \newfontfamily\ReportRupeeFont{Arial}
+      \renewcommand{\ReportRupeeFallback}{{\ReportRupeeFont\char"20B9}}
+    }{}
+  }
+}
+\DeclareRobustCommand{\textrupee}{%
+  \iffontchar\font"20B9
+    \char"20B9%
+  \else
+    \ReportRupeeFallback
+  \fi
+}
+\pdfstringdefDisableCommands{\def\textrupee{INR }}
+
+% --- Color Palette (sampled from Phase-2 reference PDF) ---
+\definecolor{PhaseRed}{HTML}{C00000}
+\definecolor{PhaseBlue}{HTML}{2E699E}
+\definecolor{PhaseNavy}{HTML}{17365D}
+\definecolor{PhaseHeaderGray}{HTML}{595959}
+\definecolor{PhaseTableHeaderBg}{HTML}{DCE6F1}
+\definecolor{LinkColor}{HTML}{2E699E}
+\definecolor{BodyColor}{HTML}{000000}
+\definecolor{BorderColor}{HTML}{000000}
+
+% --- Typography & Spacing ---
+\newcommand{\ReportLineStretch}{1.42}
+\setstretch{\ReportLineStretch}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\widowpenalty=10000
+\clubpenalty=10000
+
+% Font Presets matching Phase-2 PDF screenshots
+\newcommand{\ReportFontCoverUni}{\fontsize{14}{18}\selectfont\bfseries}
+\newcommand{\ReportFontCoverLoc}{\fontsize{13}{17}\selectfont\bfseries}
+\newcommand{\ReportFontCoverDept}{\fontsize{13}{17}\selectfont\bfseries}
+\newcommand{\ReportFontCoverTitle}{\fontsize{14.5}{20}\selectfont\bfseries}
+\newcommand{\ReportFontCoverDegree}{\fontsize{12.5}{16.5}\selectfont\bfseries}
+\newcommand{\ReportFontCoverBody}{\fontsize{11.5}{15.5}\selectfont\normalfont}
+\newcommand{\ReportFontCoverTeam}{\fontsize{11.5}{15.5}\selectfont\bfseries}
+\newcommand{\ReportFontCoverGuide}{\fontsize{12}{16}\selectfont\bfseries}
+\newcommand{\ReportFontCertTitle}{\fontsize{15}{20}\selectfont\itshape}
+\newcommand{\ReportFontFrontHeading}{\fontsize{14}{18}\selectfont\bfseries}
+\newcommand{\ReportFontTocTitle}{\fontsize{20}{24}\selectfont\bfseries}
+\newcommand{\ReportFontChapterLabel}{\fontsize{15}{19}\selectfont\bfseries}
+\newcommand{\ReportFontChapterTitle}{\fontsize{14.5}{19}\selectfont\bfseries}
+\newcommand{\ReportFontSection}{\fontsize{13}{17}\selectfont\bfseries}
+\newcommand{\ReportFontSubsection}{\fontsize{12}{16}\selectfont\bfseries}
+\newcommand{\ReportFontSubsubsection}{\fontsize{12}{16}\selectfont\bfseries}
+\newcommand{\ReportFontCaption}{\fontsize{11.5}{15}\selectfont\itshape}
+\newcommand{\ReportFontTableCaption}{\fontsize{11.5}{15}\selectfont\bfseries}
+\newcommand{\ReportFontHeader}{\fontsize{10.5}{13}\selectfont\normalfont}
+\newcommand{\ReportFontFooter}{\fontsize{11}{14}\selectfont\normalfont}
+
+% Logo & Figure Size Limits
+\newcommand{\ReportUnivLogoWidth}{32mm}
+\newcommand{\ReportUnivLogoHeight}{32mm}
+\newcommand{\ReportCollegeLogoWidth}{24mm}
+\newcommand{\ReportCollegeLogoHeight}{24mm}
+\newcommand{\ReportFigureMaxWidth}{0.92\textwidth}
+\newcommand{\ReportFigureMaxHeight}{0.56\textheight}
+
+% --- Single Page Border for Front Matter Pages 1-5 ---
+\newcommand{\ReportBorderInset}{22pt}
+\newcommand{\DrawPhaseFrontBorder}{%
+  \AddToShipoutPictureBG*{%
+    \begin{tikzpicture}[remember picture, overlay]
+      \draw[BorderColor, line width=1.2pt]
+        ([xshift=\ReportBorderInset, yshift=-\ReportBorderInset]current page.north west)
+        rectangle
+        ([xshift=-\ReportBorderInset, yshift=\ReportBorderInset]current page.south east);
+    \end{tikzpicture}%
+  }%
+}
+
+% --- Diagonal Preview Watermark ---
+\newcommand{\DrawReportWatermark}[1]{%
+  \AddToShipoutPictureFG{%
+    \begin{tikzpicture}[remember picture, overlay]
+      \node[
+        rotate=45,
+        scale=3.8,
+        text=gray!70!black,
+        opacity=0.16,
+        font=\bfseries,
+        align=center
+      ] at (current page.center) {#1};
+    \end{tikzpicture}%
+  }%
+}
+
+% --- Safe Image Inclusion ---
+\newsavebox{\reportimgbox}
+\newcommand{\ReportIncludeImage}[3]{%
+  \sbox{\reportimgbox}{\includegraphics{#3}}%
+  \ifdim\wd\reportimgbox>#1%
+    \sbox{\reportimgbox}{\includegraphics[width=#1,keepaspectratio]{#3}}%
+  \fi
+  \ifdim\ht\reportimgbox>#2%
+    \sbox{\reportimgbox}{\includegraphics[height=#2,keepaspectratio]{#3}}%
+  \fi
+  \usebox{\reportimgbox}%
+}
+
+% --- Running Header & Footer (Contents onward, starts Page. 1) ---
+\newcommand{\ReportShortTitle}{}
+\newcommand{\ReportFooterLeft}{}
+\newcommand{\ReportFooterCenter}{}
+
+\fancypagestyle{reportmain}{%
+  \fancyhf{}%
+  \fancyhead[R]{\ReportFontHeader\color{PhaseHeaderGray}\ReportShortTitle}%
+  \fancyfoot[C]{\ReportFontFooter\makebox[\textwidth][s]{\ReportFooterLeft\hfill\ReportFooterCenter\hfill Page.\space\thepage}}%
+  \renewcommand{\headrulewidth}{2.4pt}%
+  \renewcommand{\headrule}{\hbox to\headwidth{\color{BorderColor}\leaders\hrule height \headrulewidth\hfill}}%
+  \renewcommand{\footrulewidth}{2.4pt}%
+  \renewcommand{\footrule}{%
+    \hbox to\headwidth{\color{BorderColor}\leaders\hrule height \footrulewidth\hfill}\vspace{4pt}%
+  }%
+}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+
+% --- Sectioning, Captions, Lists, Tables ---
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+\renewcommand{\figurename}{Fig.}
+\renewcommand{\thefigure}{\thechapter.\arabic{figure}}
+\DeclareCaptionFont{phasefigcap}{\ReportFontCaption}
+\captionsetup{
+  font=phasefigcap,
+  labelfont=phasefigcap,
+  textfont=phasefigcap,
+  labelsep=colon,
+  justification=centering,
+  singlelinecheck=false,
+  hypcap=false
+}
+
+% --- Contents Styling matching Phase-2 Screenshots ---
+\renewcommand{\contentsname}{Contents}
+\renewcommand{\cfttoctitlefont}{\ReportFontTocTitle}
+\renewcommand{\cftaftertoctitle}{}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftaftertoctitleskip}{14pt}
+
+\renewcommand{\cftchapfont}{\normalsize\bfseries}
+\renewcommand{\cftchappagefont}{\normalsize\normalfont}
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsecfont}{\normalsize\normalfont}
+\renewcommand{\cftsecpagefont}{\normalsize\normalfont}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+
+\setlength{\cftchapnumwidth}{0em}
+\setlength{\cftsecindent}{1.6em}
+\renewcommand{\cftsecnumwidth}{2.4em}
+\setlength{\cftsubsecindent}{3.8em}
+\renewcommand{\cftsubsecnumwidth}{3.2em}
+\setlength{\cftbeforechapskip}{4pt}
+\setlength{\cftbeforesecskip}{1.5pt}
+
+\newcommand{\ReportPrintContents}{%
+  \clearpage
+  \pagenumbering{arabic}%
+  \setcounter{page}{1}%
+  \pagestyle{reportmain}%
+  \begingroup
+    \let\ps@plain\ps@reportmain
+    \setstretch{1.22}%
+    \tableofcontents
+  \endgroup
+  \clearpage
+}
+
+% --- Chapter & Section Macros ---
+\newcommand{\ReportPhaseChapter}[2]{% #1=TOC title, #2=Display uppercase title
+  \clearpage
+  \refstepcounter{chapter}%
+  \setcounter{section}{0}%
+  \setcounter{subsection}{0}%
+  \setcounter{figure}{0}%
+  \addcontentsline{toc}{chapter}{Chapter \thechapter:\hspace{0.35em}#1}%
+  \markboth{#2}{#2}%
+  \begin{center}
+    {\ReportFontChapterLabel CHAPTER \thechapter}
+  \end{center}
+  \vspace{6pt}%
+  \noindent{\ReportFontChapterTitle \thechapter.\hspace{0.45em}#2}\par\vspace{6pt}%
+}
+
+\newcommand{\ReportPhaseAppendix}[2]{% #1=Label (e.g. APPENDIX A), #2=Uppercase subtitle
+  \clearpage
+  \refstepcounter{chapter}%
+  \setcounter{section}{0}%
+  \setcounter{subsection}{0}%
+  \setcounter{figure}{0}%
+  \renewcommand{\thefigure}{A.\arabic{figure}}%
+  \addcontentsline{toc}{chapter}{#1}%
+  \markboth{#1}{#1}%
+  \begin{center}
+    {\ReportFontChapterLabel #1}\\[6pt]
+    {\ReportFontChapterTitle #2}
+  \end{center}
+  \vspace{8pt}%
+}
+
+\newcommand{\ReportSection}[3]{% #1=level(1|2|3), #2=numbered(1|0), #3=title
+  \needspace{6\baselineskip}%
+  \ifnum#1=1
+    \ifnum#2=1
+      \refstepcounter{section}%
+      \addcontentsline{toc}{section}{\protect\numberline{\thesection}#3}%
+      \vspace{6pt}\noindent{\ReportFontSection \thesection\hspace{0.55em}#3}\par\vspace{2pt}%
+    \else
+      \needspace{10\baselineskip}%
+      \vspace{6pt}\noindent{\ReportFontSection #3}\par\vspace{2pt}%
+    \fi
+  \else\ifnum#1=2
+    \ifnum#2=1
+      \refstepcounter{subsection}%
+      \addcontentsline{toc}{subsection}{\protect\numberline{\thesubsection}#3}%
+      \vspace{4pt}\noindent{\ReportFontSubsection \thesubsection\hspace{0.55em}#3}\par\vspace{2pt}%
+    \else
+      \vspace{4pt}\noindent{\ReportFontSubsection #3}\par\vspace{2pt}%
+    \fi
+  \else
+    \vspace{3pt}\noindent{\ReportFontSubsubsection #3}\par\vspace{1pt}%
+  \fi\fi
+}
+
+% --- List & Table Defaults ---
+\setlist[itemize]{leftmargin=2.2em, itemsep=3pt, topsep=3pt, parsep=0pt}
+\setlist[enumerate]{leftmargin=2.2em, itemsep=4pt, topsep=4pt, parsep=0pt}
+
+\setlength{\arrayrulewidth}{0.6pt}
+\renewcommand{\arraystretch}{1.35}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\Centering\arraybackslash}p{#1}}

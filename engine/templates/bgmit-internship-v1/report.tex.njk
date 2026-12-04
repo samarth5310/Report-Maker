@@ -1,0 +1,305 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+\input{<< themePath >>}
+
+\renewcommand{\ReportShortTitle}{<< meta.shortTitleUpper | escapeLatex >>}
+\renewcommand{\ReportFooterLeft}{<< meta.deptShort | escapeLatex >>}
+\renewcommand{\ReportFooterCenter}{<< meta.footerYear | escapeLatex >>}
+
+\begin{document}
+\color{BodyColor}
+<% if watermarkText %>
+\DrawReportWatermark{<< watermarkText | escapeLatex >>}
+<% endif %>
+
+<# =========================================================================
+   1. INTERNSHIP COVER PAGE (Single Black Border)
+   ========================================================================= #>
+\thispagestyle{empty}
+\DrawInternshipPageBorder
+
+\begin{center}
+  \vspace*{6pt}
+  % @FIELD:meta.title|STEP:1
+  {\ReportFontCoverTop INTERNSHIP REPORT\\[4pt]
+  ON\\[4pt]
+  \textquotedblleft{}<< meta.title | upper | escapeLatex >>\textquotedblright{}}\\[14pt]
+
+  % @FIELD:team|STEP:2
+  {\ReportFontCoverSub\color{InternMaroon} Submitted by,}\\[4pt]
+  <% for member in team %>
+  {\ReportFontCoverSub\color{InternBlue} << member.fullName | escapeLatex >>}\\[2pt]
+  {\ReportFontCoverSub\color{InternBlue} USN: << member.usn | escapeLatex >>}<% if not loop.last %>\\[6pt]<% else %>\\[12pt]<% endif %>
+  <% endfor %>
+
+  % @FIELD:meta.logos.university|STEP:3
+  \ReportIncludeImage{\ReportUnivLogoWidth}{\ReportUnivLogoHeight}{<< meta.logos.university >>}\\[12pt]
+
+  % @FIELD:meta.department|STEP:1
+  {\ReportFontCoverDept << meta.deptHeading | escapeLatex >>}\\[10pt]
+
+  % @FIELD:meta.college|STEP:1
+  {\ReportFontCoverOrg\color{InternMaroon}
+    <% if meta.college.society %><< meta.college.society | upper | escapeLatex >>\\[2pt]<% endif %>
+    << meta.college.name | upper | escapeLatex >><% if meta.college.location %>, << meta.college.location | upper | escapeLatex >><% endif %>
+  }\\[12pt]
+
+  % @FIELD:meta.logos.college|STEP:3
+  \ReportIncludeImage{\ReportCollegeLogoWidth}{\ReportCollegeLogoHeight}{<< meta.logos.college >>}\\[12pt]
+
+  % @FIELD:meta.university|STEP:1
+  {\ReportFontCoverOrg\color{InternMaroon}
+    << meta.university.name | escapeLatex >><% if meta.university.location %>, << meta.university.location | escapeLatex >>,<% endif %>\\[2pt]
+    Karnataka<% if meta.university.pincode %>-<< meta.university.pincode | escapeLatex >><% endif %>
+  }\\[12pt]
+
+  % @FIELD:meta.academic_year|STEP:1
+  {\ReportFontCoverSub
+    Year of Submission\\[2pt]
+    << meta.academicYear | escapeLatex >>
+  }
+\end{center}
+
+<# =========================================================================
+   2. INTERNSHIP CERTIFICATE PAGE
+   ========================================================================= #>
+\clearpage
+\thispagestyle{empty}
+\DrawInternshipPageBorder
+
+\begin{center}
+  \vspace*{4pt}
+  % @FIELD:meta.college|STEP:1
+  {\ReportFontCertHeader\color{InternMaroon}
+    <% if meta.college.society %><< meta.college.society | upper | escapeLatex >>\\[2pt]<% endif %>
+    << meta.college.name | upper | escapeLatex >><% if meta.college.location %>, << meta.college.location | upper | escapeLatex >><% endif %>
+  }\\[10pt]
+
+  % @FIELD:meta.logos.college|STEP:3
+  \ReportIncludeImage{\ReportCollegeLogoWidth}{\ReportCollegeLogoHeight}{<< meta.logos.college >>}\\[10pt]
+
+  % @FIELD:meta.department|STEP:1
+  {\ReportFontCoverDept
+    << meta.deptHeading | escapeLatex >>\hspace{0.4em}<< meta.academicYear | escapeLatex >>
+  }\\[10pt]
+
+  {\ReportFontCertTitle\color{InternMaroon} CERTIFICATE}
+\end{center}
+
+\vspace{6pt}
+\justifying
+% @FIELD:guide.name|STEP:2
+\textquotedblleft{}Certified that this Internship report is an original report of work done by
+<% if team.length == 1 %>me<% else %>us<% endif %>\space
+under the guidance of Internship Mentor/Supervisor
+{\bfseries\color{InternBlue}<< guide.name | escapeLatex >>}\space
+and under the supervision of Internship Supervisor(Industry)
+{\bfseries\color{InternBlue}<< meta.internship.industrySupervisor | escapeLatex >>}\space
+submitted as a part of the Internship Course of Undergraduate Programme of
+<< meta.university.name | escapeLatex >>, << meta.internship.universityAddress | escapeLatex >>.\textquotedblright{}\par
+
+\vspace{38pt}
+\noindent
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lr@{}}
+  Date: <% if meta.internship.certificateDate %><< meta.internship.certificateDate | escapeLatex >><% else %>\rule{32mm}{0.6pt}<% endif %> &
+  Signature of the <% if team.length == 1 %>student<% else %>students<% endif %> \\
+\end{tabular*}
+
+\vspace{54pt}
+\begin{center}
+  Sign. Of Internship Supervisor (College level/Industry)
+\end{center}
+
+<# =========================================================================
+   3. ACKNOWLEDGEMENT PAGE
+   ========================================================================= #>
+\clearpage
+\thispagestyle{empty}
+\DrawInternshipPageBorder
+
+\begin{center}
+  \vspace*{4pt}
+  {\ReportFontFrontTitle ACKNOWLEDGEMENT}
+\end{center}
+\vspace{10pt}
+
+\justifying
+% @FIELD:acknowledgement_paragraphs|STEP:4
+<% if acknowledgementParagraphs.length > 0 %>
+<% for para in acknowledgementParagraphs %>
+<< para | richLatex >>\par
+<% endfor %>
+<% else %>
+First, <% if team.length == 1 %>I<% else %>we<% endif %> would like to thank \textbf{<< meta.internship.industrySupervisor | escapeLatex >>} << meta.internship.industrySupervisorRole | escapeLatex >>, << meta.internship.organization | escapeLatex >>, for giving <% if team.length == 1 %>me<% else %>us<% endif %> the opportunity to do an internship within the organization.\par
+
+<% if team.length == 1 %>I<% else %>We<% endif %>\space would also like to thank all the people who worked along with <% if team.length == 1 %>me<% else %>us<% endif %>\space in << meta.internship.organization | escapeLatex >>, with their patience and openness they created an enjoyable working environment. It is indeed with a great sense of pleasure and immense sense of gratitude that <% if team.length == 1 %>I<% else %>we<% endif %>\space acknowledge the help of these individuals.\par
+
+<% if team.length == 1 %>I am<% else %>We are<% endif %>\space highly indebted to Principal \textbf{<< principal.name | escapeLatex >>}, for the facilities provided to accomplish this internship.\par
+
+<% if team.length == 1 %>I<% else %>We<% endif %>\space would like to thank <% if team.length == 1 %>my<% else %>our<% endif %>\space Head of the Department \textbf{<< hod.name | escapeLatex >>}, for << hod.pronoun | escapeLatex >>\space support and guidance throughout <% if team.length == 1 %>my<% else %>our<% endif %>\space internship.\par
+
+<% if team.length == 1 %>I<% else %>We<% endif %>\space would like to thank \textbf{<< meta.internship.internshipCoordinator | escapeLatex >>}, internship coordinator for their support and advices to get and complete internship in above said organization.\par
+
+<% if team.length == 1 %>I am<% else %>We are<% endif %>\space extremely grateful to <% if team.length == 1 %>my<% else %>our<% endif %>\space department staff members and friends who helped <% if team.length == 1 %>me<% else %>us<% endif %>\space in successful completion of this internship.\par
+<% endif %>
+
+% @FIELD:acknowledgement_extra|STEP:4
+<% for extra in acknowledgementExtra %>
+<< extra | richLatex >>\par
+<% endfor %>
+
+<# =========================================================================
+   4. INDEX OF CONTENTS (SL.NO | CONTENTS | PAGE.NO)
+   ========================================================================= #>
+\clearpage
+\pagestyle{empty}
+\DrawInternshipPageBorderStart
+
+\begin{center}
+  \vspace*{2pt}
+  {\ReportFontFrontTitle INDEX OF CONTENTS}
+\end{center}
+\vspace{4pt}
+
+\begingroup
+\setstretch{1.08}
+\renewcommand{\arraystretch}{1.08}
+\begin{longtable}{@{}L{0.18\textwidth}L{0.64\textwidth}r@{}}
+  \textbf{SL.NO} & \textbf{CONTENTS} & \textbf{PAGE.NO} \\[5pt]
+  \endhead
+  <% for ch in chapters %>
+  \textbf{Chapter << ch.chapterNumber >>} & \textbf{<< ch.tocTitle | escapeLatex >>} & \ReportChapPageRange{<< ch.chapterNumber >>} \\[2pt]
+  <% for sec in ch.tocSections %>
+   & \hspace{0.8em}<< sec.number | escapeLatex >>\hspace{0.5em}<< sec.text | escapeLatex >> & \\[1pt]
+  <% endfor %>
+  <% if ch.tocSections.length > 0 %> & & \\[1pt]<% endif %>
+  <% endfor %>
+\end{longtable}
+\endgroup
+
+\clearpage
+\DrawInternshipPageBorderStop
+
+<# =========================================================================
+   5. ABSTRACT (Rendered only when supplied)
+   ========================================================================= #>
+<% if abstractParagraphs.length > 0 %>
+% @FIELD:abstract|STEP:5
+\clearpage
+\thispagestyle{empty}
+\begin{center}
+  {\ReportFontFrontTitle ABSTRACT}
+\end{center}
+\vspace{8pt}
+\justifying
+<% for p in abstractParagraphs %>
+<< p | richLatex >>\par
+<% endfor %>
+<% endif %>
+
+<# =========================================================================
+   6. CHAPTERS (Main matter starts at Page 1 with running header & footer)
+   ========================================================================= #>
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\pagestyle{reportmain}
+
+<% for ch in chapters %>
+<% set chIndex = loop.index0 %>
+% @FIELD:chapters[<< chIndex >>].title|STEP:6
+\ReportChapter{<< ch.tocTitle | escapeLatex >>}{<< ch.title | escapeLatex >>}\label{chapstart<< ch.chapterNumber >>}
+
+<% if ch.blocks.length == 0 %>
+\textit{(Structure placeholder \textemdash{} add content for Chapter << ch.chapterNumber >> in the editor.)}\par
+<% endif %>
+
+<% for blk in ch.blocks %>
+<% set blkIndex = loop.index0 %>
+% @FIELD:chapters[<< chIndex >>].blocks[<< blkIndex >>]|STEP:6
+<% if blk.type == 'heading' %>
+\ReportSection{<< blk.level >>}{<< blk.numbered >>}{<< blk.text | escapeLatex >>}
+<% elif blk.type == 'paragraph' %>
+\justifying
+<% for p in blk.paragraphs %>
+<< p | richLatex >>\par
+<% endfor %>
+<% elif blk.type == 'list' %>
+<% if blk.style == 'numbered' %>
+\begin{enumerate}
+<% for item in blk.items %>
+  \item\relax <% if item.heading %>\textbf{<< item.heading | escapeLatex >>}\par <% endif %><< item.text | richLatex >>
+<% endfor %>
+\end{enumerate}
+<% else %>
+\begin{itemize}
+<% for item in blk.items %>
+  \item\relax <% if item.heading %>\textbf{<< item.heading | escapeLatex >>}\par <% endif %><< item.text | richLatex >>
+<% endfor %>
+\end{itemize}
+<% endif %>
+<% elif blk.type == 'table' %>
+<% if blk.caption %>
+\needspace{5\baselineskip}
+\noindent\textbf{<< blk.caption | escapeLatex >>}\par\vspace{2pt}
+<% endif %>
+\begingroup
+\setlength{\tabcolsep}{4.5pt}%
+\setstretch{1.25}%
+\begin{longtable}[c]{|<% for col in blk.colSpecs %>L{<< col >>}|<% endfor %>}
+\hline
+<% for h in blk.headers %>\textbf{<< h | escapeLatex >>}<% if not loop.last %> & <% endif %><% endfor %> \\
+\hline
+\endfirsthead
+\hline
+<% for h in blk.headers %>\textbf{<< h | escapeLatex >>}<% if not loop.last %> & <% endif %><% endfor %> \\
+\hline
+\endhead
+<% for row in blk.rows %>
+<% for cell in row %><< cell | richLatex >><% if not loop.last %> & <% endif %><% endfor %> \\
+\hline
+<% endfor %>
+\end{longtable}
+\endgroup
+<% elif blk.type == 'figure' %>
+\par\vspace{10pt}
+\noindent
+\begin{minipage}{\textwidth}
+  \centering
+  \ReportIncludeImage{<< blk.maxWidth >>}{<< blk.maxHeight >>}{<< blk.path >>}\par
+  \vspace{6pt}
+  \captionof{figure}{<< blk.caption | escapeLatex >>}
+\end{minipage}
+\par\vspace{12pt}
+<% elif blk.type == 'summary' %>
+\needspace{5\baselineskip}
+\par\vspace{6pt}
+\noindent\textbf{<< blk.title | escapeLatex >>}\par\vspace{2pt}
+\justifying
+<% for p in blk.paragraphs %>
+<< p | richLatex >>\par
+<% endfor %>
+<% endif %>
+<% endfor %>
+\label{chapend<< ch.chapterNumber >>}
+<% endfor %>
+
+<# =========================================================================
+   7. REFERENCES (Rendered only when supplied)
+   ========================================================================= #>
+<% if references.length > 0 %>
+% @FIELD:references|STEP:7
+\clearpage
+\begin{center}
+  {\ReportFontFrontTitle << meta.tocReferenceTitle | escapeLatex >>}
+\end{center}
+\vspace{10pt}
+
+\begin{enumerate}
+<% for ref in references %>
+  \item\relax <% for part in ref.parts %><% if part.type == 'url' %>{\color{LinkColor}<< part.value | escapeLatexUrl >>}<% else %><< part.value | escapeLatex >><% endif %><% endfor %>
+<% endfor %>
+\end{enumerate}
+<% endif %>
+
+\end{document}

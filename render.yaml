@@ -1,0 +1,56 @@
+services:
+  - type: web
+    name: vtu-report-render
+    runtime: docker
+    dockerfilePath: ./render-service/Dockerfile
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: RENDER_SERVICE_TOKEN
+        sync: false
+      - key: RENDER_CONCURRENCY
+        value: "2"
+      - key: RENDER_MAX_QUEUE
+        value: "20"
+      - key: XELATEX_TIMEOUT_MS
+        value: "30000"
+      - key: RENDER_TIMEOUT_MS
+        value: "35000"
+      - key: ALLOWED_ORIGINS
+        sync: false
+
+  - type: web
+    name: vtu-report-web
+    runtime: node
+    rootDir: web
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: RENDER_SERVICE_URL
+        fromService:
+          type: web
+          name: vtu-report-render
+          property: url
+      - key: RENDER_SERVICE_TOKEN
+        sync: false
+      - key: RENDER_SERVICE_INTERNAL_ONLY
+        value: "true"
+      - key: FREE_CREDITS
+        value: "1"
+      - key: RATE_LIMIT_PREVIEWS_PER_HOUR
+        value: "10"
+      - key: MAX_REPORTS_PER_USER
+        value: "20"
+      - key: MAX_IMAGES_PER_REPORT
+        value: "40"
+      - key: CRON_SECRET
+        generateValue: true

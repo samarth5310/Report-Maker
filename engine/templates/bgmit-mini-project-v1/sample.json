@@ -1,0 +1,386 @@
+{
+  "meta": {
+    "template": "bgmit-vtu",
+    "title": "DISH CENTRIC PRICE COMPARISION AND ORDERING PLATFORM",
+    "short_title": "DISH CENTRIC PRICE COMPARISON",
+    "report_type": "Mini-Project Report",
+    "department": "Computer Science and Engineering",
+    "department_short": "Dept of Computer Science & Engineering",
+    "department_heading": "DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING",
+    "academic_year": "2025-2026",
+    "academic_year_short": "2025-26",
+    "semester": "V",
+    "degree": "Bachelor of Engineering",
+    "degree_short": "B.E",
+    "university": {
+      "name": "VISVESVARAYA TECHNOLOGICAL UNIVERSITY,",
+      "location": "BELAGAVI",
+      "pincode": "590014",
+      "inline_name": "Visvesvaraya Technological University, Belagavi"
+    },
+    "college": {
+      "society": "B.V.V. Sangha’s",
+      "name": "BILURU GURUBASAVA MAHASWAMIJI INSTITUTE OF TECHNOLOGY",
+      "declaration_name": "Biluru Gurubasav Mahaswamiji Institute of Technology",
+      "short_name": "BGMIT, Mudhol",
+      "location": "MUDHOL – 587313"
+    },
+    "logos": {
+      "university": "assets/sample/vtu-logo.jpg",
+      "college": "assets/sample/bgmit-logo.jpg"
+    },
+    "toc_reference_title": "References"
+  },
+  "team": [
+    {
+      "name": "Mr. SAMARTH KULKARNI",
+      "usn": "2LB23CS074"
+    },
+    {
+      "name": "Mr. SATISH PATIL",
+      "usn": "2LB23CS085"
+    },
+    {
+      "name": "Mr. VARUN GADIVADDAR",
+      "usn": "2LB23CS104"
+    },
+    {
+      "name": "Ms. VEENA PETKAR",
+      "usn": "2LB24CS409"
+    }
+  ],
+  "guide": {
+    "name": "Prof. Ramesh Kumbar",
+    "cover_name": "Prof. RAMESH KUMBAR",
+    "designation": "Assistant Professor",
+    "cover_designation": "Assist. Professor",
+    "department": "Computer Science and Engineering",
+    "pronoun": "his"
+  },
+  "hod": {
+    "name": "Prof. Manjunath Gabasavalagi",
+    "designation": "Head of the Department",
+    "pronoun": "his"
+  },
+  "principal": {
+    "name": "Dr. Shravankumar B. Kerur",
+    "designation": "Principal",
+    "pronoun": "his"
+  },
+  "acknowledgement_extra": [],
+  "abstract": [
+    "DISHLYST is a dish-centric web application developed for Bagalkot district in Karnataka, providing users with an innovative platform to compare prices, ratings, and nutritional information for individual dishes across multiple local restaurants.",
+    "Leveraging a modern technology stack—React (with TypeScript), Tailwind CSS, and Supabase/PostgreSQL—the application delivers a responsive, mobile-friendly experience with advanced filtering and dish search capabilities. AI-driven enrichment compensates for incomplete menu data, generating detailed descriptions and nutritional analysis for each dish.",
+    "A multi-tenant admin panel empowers restaurants to manage their offerings, prices, and customer feedback independently. The underlying normalized data schema enables fast, accurate cross-restaurant comparisons and positions the platform for seamless expansion to other districts.",
+    "Overall, by supporting better decision-making and transparency in food choices, DISHLYST addresses a crucial gap in the local food discovery space while building a scalable foundation for future growth and advanced feature integration."
+  ],
+  "chapters": [
+    {
+      "title": "INTRODUCTION",
+      "toc_title": "Introduction",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "In today’s urban lifestyle, people rely heavily on food delivery apps and online reviews to decide what and where to eat. Yet most existing platforms focus on restaurants as a whole, making it difficult for users to compare the exact same dish across multiple places in terms of price, rating, and value for money. As a result, customers often end up overpaying for popular items, miss better options nearby, and struggle to make truly informed, dish-level decisions."
+        },
+        {
+          "type": "paragraph",
+          "text": "DISHLYST addresses this gap by shifting the focus from restaurant-centric listings to a dish-centric view of the local food scene in Bagalkot. The system aggregates menus from multiple restaurants, standardizes dish information, and allows users to compare each dish’s price, ratings, and other attributes side by side. This dish-oriented approach helps users quickly identify the best-priced and best-rated versions of the foods they love, while also improving transparency and competitiveness in local restaurant pricing."
+        }
+      ]
+    },
+    {
+      "title": "LITERATURE SURVEY",
+      "toc_title": "Literature Survey",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Literature Survey on Dish-Centric Food Comparison & Ordering Platform",
+          "headers": ["SL NO.", "Titles", "Authors", "Problem identified", "Result"],
+          "col_widths": [0.09, 0.23, 0.17, 0.25, 0.26],
+          "rows": [
+            [
+              "1",
+              "Food Recommendation Systems: A Literature Review / 2020",
+              "Beij et al.",
+              "Existing systems focus on recipes and user preferences, not cross-restaurant dish comparisons.",
+              "Identified gaps in dish-level comparison and nutrition-integrated recommenders; suggested hybrid models"
+            ],
+            [
+              "2",
+              "Comparative Study of Food Ordering Apps / 2023",
+              "JETIR",
+              "Users struggle with price transparency and consistent ratings across platforms",
+              "Highlighted need for clearer pricing, rating trust, and better filtering."
+            ],
+            [
+              "3",
+              "Recommendation System for Food Dishes in Specific Restaurants / 2023",
+              "Pal",
+              "Lack of dish specific recommendations within restaurants.",
+              "Effective dish-level insights; limited cross-restaurant comparison."
+            ],
+            [
+              "4",
+              "Adoption of Online Food Ordering Platforms / 2024",
+              "IJFMR",
+              "Drivers of adoption unclear in mixed markets.",
+              "Convenience, price transparency, and time-saving are primary drivers."
+            ]
+          ]
+        },
+        {
+          "type": "summary",
+          "title": "Summary:",
+          "text": "By analysing all the above research papers, it is evident that existing food recommendation and ordering systems are largely restaurant-centric and struggle to provide clear, dish-level comparison across platforms. Prior studies highlight key user pain points such as poor price transparency, inconsistent ratings, and limited support for fine-grained dish recommendations. They also show that convenience, time-saving, and transparent pricing are major drivers for adopting online food platforms. Taken together, these works clearly reveal a gap for a system like DISHLYST that focuses on dish-centric comparison with transparent pricing and trustworthy ratings across multiple restaurants, while also supporting richer recommendation and filtering capabilities."
+        }
+      ]
+    },
+    {
+      "title": "PROBLEM STATEMENT",
+      "toc_title": "Problem Statement",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 1,
+          "numbered": false,
+          "text": "Problem statement"
+        },
+        {
+          "type": "paragraph",
+          "text": "To develop a dish-centric web platform that aggregates menus from multiple restaurants and enables users to compare individual dishes based on price, ratings, and availability, thereby improving transparency in food choices and helping customers in Bagalkot make more cost-effective and informed dining decisions while supporting local restaurants through a unified, easy-to-manage digital interface."
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "numbered": false,
+          "text": "A. Scope of Dish-Centric Price Comparison & Ordering Platform"
+        },
+        {
+          "type": "paragraph",
+          "text": "The scope of the DISHLYST project covers the design, development, and deployment of a web-based application for Bagalkot district in Karnataka, focused on dish-level price and quality comparison across multiple local restaurants. The platform aggregates menu data, prices, ratings, and nutritional information for each dish offered by participating restaurants. It incorporates AI-driven metadata enrichment to compensate for incomplete menu details and offers a multi-tenant restaurant admin system for menu, pricing, and promotion management. While currently limited to Bagalkot, the architecture and data model are designed for easy extension to additional districts within Karnataka."
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "numbered": false,
+          "text": "B. Objectives of Dish-Centric Food Comparison & Ordering Platform"
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            "Enable users to search and compare dish-wise prices, ratings, and basic nutrition across Bagalkot restaurants.",
+            "Show all menu items in a clean, filterable interface (by category, price, cuisine, etc.).",
+            "Offer a smooth flow from dish selection to checkout with order history and tracking.",
+            "Provide each restaurant an admin panel to manage menus, availability, prices, discounts, and reviews.",
+            "Use a scalable backend for fast dish-centric queries and easy expansion to new areas.",
+            "Add engagement features like trends, favourites, and reviews, and prepare for future real-time notifications and analytics."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "METHODOLOGY",
+      "toc_title": "Methodology",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 1,
+          "numbered": true,
+          "text": "Methodology for Dish-Centric Price Comparison & Ordering Platform"
+        },
+        {
+          "type": "figure",
+          "path": "assets/sample/flowchart.jpg",
+          "caption": "Methodology Workflow diagram",
+          "width": 0.86,
+          "max_height": 0.68
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "numbered": true,
+          "text": "Methodology Work-Flow"
+        },
+        {
+          "type": "list",
+          "style": "numbered",
+          "items": [
+            {
+              "heading": "ACCESS APPLICATION URL",
+              "text": "This is the initial entry point of the system, where the user launches DISHLYST in a web browser and the React + Vite frontend loads from the root URL. The app immediately connects to the Supabase backend for authentication and data access, then initializes essentials like location detection, cached session data, and saved theme (light/dark) preferences so the user sees a personalized home screen."
+            },
+            {
+              "heading": "USER SIGNS UP OR LOGS IN",
+              "text": "The next step is determining whether the visitor is a new or returning user. New users are routed through a sign-up flow that supports email–password registration or Google OAuth, while existing users proceed directly to the login form. This stage is handled by the AuthPage component and is crucial because it starts the secure session and decides what parts of the application each user can access."
+            },
+            {
+              "heading": "AUTHENTICATE VIA SUPABASE",
+              "text": "Once credentials are submitted, Supabase Authentication securely validates the email/password or OAuth token and, on success, issues an access token for subsequent API calls. For first-time users, a helper like createUserProfile automatically inserts a record in the users table with default profile details, location scope, and dietary preferences, tying the Supabase auth identity to the application’s own user model."
+            },
+            {
+              "heading": "CHECK USER ROLE",
+              "text": "Immediately after authentication, the system reads the role field from the users table (such as user, restaurant-admin, super-admin, or moderator) via the useAuth hook."
+            },
+            {
+              "heading": "BROWSE DISHES AND COMPARE PRICES (GENERAL USER)",
+              "text": "For general users, the main flow begins with browsing dishes fetched from the dishes and restaurant_dishes tables through dishService. They can see detailed information for each dish, including prices from multiple restaurants, basic nutrition values, and average ratings, and then refine results using filters for category, veg/non-veg, price range, and rating. Search supports flexible queries so users can quickly compare options and visually identify the best price or highest-rated version of a dish across Bagalkot."
+            },
+            {
+              "heading": "SELECT RESTAURANT AND ADD TO CART (GENERAL USER)",
+              "text": "After choosing a particular restaurant’s version of a dish, the user moves into a focused selection screen where they choose quantity, apply any available customizations, and review the final price and nutrition. When they confirm, the item is stored as a cart entry via cart Service (backed by the cart_items table)."
+            },
+            {
+              "heading": "PLACE ORDER AND TRACK STATUS (GENERAL USER)",
+              "text": "At checkout, the user reviews their cart, goes through a dummy payment simulation handled by dummyPaymentService, and on success an order record is created in the orders table with an initial status such as pending. The interface then shows an order confirmation with a unique order ID and a tracking view that reflects live status transitions (for example pending to confirmed, preparing, ready, and delivered)."
+            },
+            {
+              "heading": "MANAGE FAVORITES AND REVIEWS (GENERAL USER)",
+              "text": "Beyond ordering, users interact with the ecosystem by saving and curating their own food preferences. They can mark dishes as favorites, which are persisted in the favorites table and reused to generate personalized recommendations. They also contribute reviews and ratings through review Service, that help other customers make choices, while profile settings screens allow them to update dietary restrictions, default address, and other preferences so future searches and recommendations stay aligned with their tastes."
+            }
+          ]
+        },
+        {
+          "type": "summary",
+          "title": "Summary:",
+          "text": [
+            "The DISHLYST user workflow begins when a visitor opens the web app, which loads a personalized home screen after connecting to Supabase and applying saved location and theme settings. Users then sign up or log in, and Supabase Authentication securely verifies their identity, creates a profile if needed, and assigns a role that controls access to consumer or admin features.",
+            "General users can browse and search dishes, compare prices and ratings across restaurants, add selected items to a cart, and place orders that are tracked through clear status updates and stored in order history. They can also manage favorites, write reviews, and update profile preferences, allowing the system to deliver more relevant recommendations and a smoother, more tailored food discovery experience."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "HARDWARE AND SOFTWARE REQUIREMENTS",
+      "toc_title": "Hardware and Software Requirements",
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 1,
+          "numbered": true,
+          "text": "Minimum Hardware Requirements"
+        },
+        {
+          "type": "list",
+          "style": "numbered",
+          "items": [
+            "Processor (CPU): Dual core Intel Core i3 / AMD Ryzen 3 or equivalent",
+            "RAM: 8 GB (minimum)",
+            "Storage: 256 GB SSD (minimum) with free space for builds and database cache",
+            "Display: Full HD (1920 × 1080) resolution or higher",
+            "Network: Stable broadband internet for Supabase access, NPM installs, and deployment",
+            "End User Devices: Any smartphone, tablet, or desktop"
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "numbered": true,
+          "text": "Minimum Software Requirements"
+        },
+        {
+          "type": "list",
+          "style": "numbered",
+          "items": [
+            "Operating System: Windows 10/11, macOS, or recent Linux distribution (e.g., Ubuntu 20.04+)",
+            "Node.js: LTS version (e.g., 18.x or 20.x) for React/Vite and build tools",
+            "Package Manager: npm (bundled with Node.js)",
+            "Code Editor: Visual Studio Code (recommended) with TypeScript and Tailwind CSS extensions",
+            "Version Control: Git (with GitHub or similar remote repository)",
+            "Browsers: Latest versions of Chrome, Firefox, Edge, or Safari for testing and usage",
+            "Supabase CLI (optional): For managing SQL migrations and local testing of functions"
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "numbered": true,
+          "text": "Technology Stack"
+        },
+        {
+          "type": "list",
+          "style": "numbered",
+          "items": [
+            "Frontend Framework: React with TypeScript, bootstrapped using Vite",
+            "Styling Framework: Tailwind CSS for responsive, utility first UI design",
+            "Backend & Database: Supabase (PostgreSQL with SQL migrations and row level security)",
+            "Serverless Logic: Supabase Edge/Serverless Functions for application business logic",
+            "Programming Language: TypeScript used for both frontend and backend code"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "RESULTS OR SNAPSHOTS",
+      "toc_title": "Result Analysis",
+      "blocks": [
+        {
+          "type": "figure",
+          "path": "assets/sample/fig-login.png",
+          "caption": "Login page",
+          "width": 0.90
+        },
+        {
+          "type": "figure",
+          "path": "assets/sample/fig-home.png",
+          "caption": "Home page",
+          "width": 0.95
+        },
+        {
+          "type": "figure",
+          "path": "assets/sample/fig-dishes.png",
+          "caption": "Dishes page",
+          "width": 0.95
+        },
+        {
+          "type": "figure",
+          "path": "assets/sample/fig-track.png",
+          "caption": "Track page",
+          "width": 0.95
+        },
+        {
+          "type": "figure",
+          "path": "assets/sample/fig-cart.png",
+          "caption": "Cart page",
+          "width": 0.98
+        },
+        {
+          "type": "figure",
+          "path": "assets/sample/fig-compare.png",
+          "caption": "Compare price page",
+          "width": 0.98
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "numbered": false,
+          "text": "Result:"
+        },
+        {
+          "type": "paragraph",
+          "text": "DISHLYST was successfully implemented as a dish-centric comparison platform for Bagalkot, aggregating menus from multiple restaurants and allowing users to compare the same dish by price, rating, and availability in one view. Testing with realistic menu data showed that users could quickly spot the best-priced and best-rated options using filters for cuisine, category, veg/non-veg, and budget, while the Supabase-backed normalized database delivered fast responses even as data volume grew. Overall, the system improved price transparency and decision-making and proved ready for future scaling to additional cities and advanced analytics features."
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "numbered": false,
+          "text": "Conclusion and Future Scope:"
+        },
+        {
+          "type": "paragraph",
+          "text": "The DISHLYST project successfully addresses a key gap in the local food delivery ecosystem by focusing on dish-level price, rating, and nutritional comparison across Bagalkot’s restaurants. By integrating a modern technology stack—React with TypeScript, Tailwind CSS, and Supabase/PostgreSQL—the application provides users with a fast, intuitive, and responsive interface. The innovative use of AI for metadata enrichment further distinguishes DISHLYST, offering users richer menu insights and smarter food decisions. Separating dish, restaurant, and price data in a normalized schema enhances performance, scalability, and future extendibility, ensuring the platform remains robust as both user base and feature set expand. The multi-tenant admin panel empowers local eateries to manage offerings and engage with customers efficiently."
+        }
+      ]
+    }
+  ],
+  "references": [
+    "Google: https://www.google.com",
+    "ChatGPT: https://chatgpt.com",
+    "Beij, F., et al. “Food Recommendation Systems: A Literature Review,” IEEE Access, 2020.",
+    "JETIR. “A Comparative Study of Online Food Ordering Applications,” Journal of Emerging Technologies and Innovative Research (JETIR), 2023.",
+    "Pal, S. “Recommendation System for Food Dishes in Specific Restaurants,” International Journal of Computer Science and Information Technologies (IJCSIT), 2023.",
+    "IJFMR. “Adoption of Online Food Ordering Platforms: User Behaviour Study,” International Journal for Multidisciplinary Research (IJFMR), 2024.",
+    "Supabase. Supabase Developer Documentation, Supabase Inc., Available at: https://supabase.com/docs"
+  ]
+}
