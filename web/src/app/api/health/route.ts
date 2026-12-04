@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server';
+import { resolveRenderServiceBaseUrl } from '@/lib/limits';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const renderBaseUrl = (
-    process.env.RENDER_SERVICE_URL || 'http://127.0.0.1:4000'
-  ).replace(/\/$/, '');
+  const renderBaseUrl = resolveRenderServiceBaseUrl();
 
   try {
     const resp = await fetch(`${renderBaseUrl}/health`, {

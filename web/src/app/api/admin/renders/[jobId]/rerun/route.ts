@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createAdminClient, requireAdminUser } from '@/lib/supabase/admin';
 import { buildReportJson, hydrateWizardState, normalizeTemplateId } from '@/lib/reportBuilder';
 import { collectAssetKeys } from '@/lib/assetResolver';
+import { resolveRenderServiceBaseUrl } from '@/lib/limits';
 
 export async function POST(
   _request: NextRequest,
@@ -67,7 +68,7 @@ export async function POST(
       });
     }
 
-    const renderBaseUrl = (process.env.RENDER_SERVICE_URL || 'http://127.0.0.1:4000').replace(/\/$/, '');
+    const renderBaseUrl = resolveRenderServiceBaseUrl();
     const token = process.env.RENDER_SERVICE_TOKEN || '';
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (token) headers.Authorization = `Bearer ${token}`;

@@ -10,7 +10,7 @@ import {
 import { collectAssetKeys } from '@/lib/assetResolver';
 import { canDownloadClean, getExportCreditCost, isEmailVerifiedForExport } from '@/lib/entitlements';
 import { computeReportRevisionHash, sanitizeExportFilename } from '@/lib/exportUtils';
-import { getUsageLimits } from '@/lib/limits';
+import { getUsageLimits, resolveRenderServiceBaseUrl } from '@/lib/limits';
 import { checkIpRateLimit } from '@/lib/ipRateLimit';
 import { captureSafeException } from '@/lib/telemetry';
 import type { ReportRecord } from '@/types/report';
@@ -384,12 +384,7 @@ export async function handleReportRender(
       }
     }
 
-    const rawRenderUrl = (process.env.RENDER_SERVICE_URL || 'http://127.0.0.1:4000')
-      .trim()
-      .replace(/\/$/, '');
-    const renderBaseUrl = /^https?:\/\//i.test(rawRenderUrl)
-      ? rawRenderUrl
-      : `http://${rawRenderUrl}`;
+    const renderBaseUrl = resolveRenderServiceBaseUrl();
     const renderToken = process.env.RENDER_SERVICE_TOKEN || '';
 
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };

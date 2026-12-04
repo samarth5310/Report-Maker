@@ -4,7 +4,7 @@ services:
     runtime: docker
     dockerfilePath: ./render-service/Dockerfile
     dockerContext: .
-    plan: starter
+    plan: free
     healthCheckPath: /health
     envVars:
       - key: RENDER_SERVICE_TOKEN
@@ -24,7 +24,7 @@ services:
     name: vtu-report-web
     runtime: node
     rootDir: web
-    plan: starter
+    plan: free
     buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
@@ -39,7 +39,7 @@ services:
         fromService:
           type: web
           name: vtu-report-render
-          property: url
+          property: hostport
       - key: RENDER_SERVICE_TOKEN
         sync: false
       - key: RENDER_SERVICE_INTERNAL_ONLY

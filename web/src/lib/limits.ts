@@ -17,3 +17,14 @@ export function getUsageLimits() {
     couponIpWindowMs: Math.max(60_000, Number(process.env.COUPON_IP_WINDOW_MS || 3_600_000)),
   };
 }
+
+/**
+ * Normalizes RENDER_SERVICE_URL so both full URLs (`https://...`) and Render
+ * `fromService.property: hostport` values (`vtu-report-render:4000`) work safely.
+ */
+export function resolveRenderServiceBaseUrl(): string {
+  const raw = (process.env.RENDER_SERVICE_URL || 'http://127.0.0.1:4000')
+    .trim()
+    .replace(/\/$/, '');
+  return /^https?:\/\//i.test(raw) ? raw : `http://${raw}`;
+}
