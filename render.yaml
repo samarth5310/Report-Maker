@@ -36,10 +36,7 @@ services:
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
       - key: RENDER_SERVICE_URL
-        fromService:
-          type: web
-          name: vtu-report-render
-          property: hostport
+        sync: false
       - key: RENDER_SERVICE_TOKEN
         sync: false
       - key: RENDER_SERVICE_INTERNAL_ONLY
