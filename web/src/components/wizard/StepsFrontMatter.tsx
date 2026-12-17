@@ -253,7 +253,7 @@ export default function StepsFrontMatter({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="block text-sm font-medium text-slate-700">City</label>
               <input
@@ -326,7 +326,7 @@ export default function StepsFrontMatter({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="block text-sm font-medium text-slate-700">College Short Name</label>
               <input
@@ -670,7 +670,7 @@ export default function StepsFrontMatter({
           <div className="space-y-4">
             <div className="rounded-xl border border-slate-200 p-4">
               <h3 className="text-sm font-semibold text-slate-900">Head of Department (HOD)</h3>
-              <div className="mt-2.5 grid grid-cols-3 gap-2.5">
+              <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 <input
                   type="text"
                   value={state.hod.name}
@@ -681,7 +681,7 @@ export default function StepsFrontMatter({
                     }))
                   }
                   placeholder="Prof. HOD Name"
-                  className="col-span-2 rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm sm:col-span-2"
                 />
                 <select
                   value={state.hod.pronoun || 'his'}
@@ -702,7 +702,7 @@ export default function StepsFrontMatter({
 
             <div className="rounded-xl border border-slate-200 p-4">
               <h3 className="text-sm font-semibold text-slate-900">Principal</h3>
-              <div className="mt-2.5 grid grid-cols-3 gap-2.5">
+              <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 <input
                   type="text"
                   value={state.principal.name}
@@ -713,7 +713,7 @@ export default function StepsFrontMatter({
                     }))
                   }
                   placeholder="Dr. Principal Name"
-                  className="col-span-2 rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm sm:col-span-2"
                 />
                 <select
                   value={state.principal.pronoun || 'his'}
@@ -737,7 +737,7 @@ export default function StepsFrontMatter({
                 <h3 className="text-sm font-semibold text-slate-900">
                   Project Coordinator (Certificate of Approval)
                 </h3>
-                <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+                <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <input
                     type="text"
                     value={state.coordinator?.name || ''}

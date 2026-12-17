@@ -237,29 +237,29 @@ export default function ProfileClient() {
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <Link
               href="/dashboard"
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Dashboard
+              <span className="hidden sm:inline">Dashboard</span>
             </Link>
             <div className="flex items-center gap-2">
               <User className="h-5 w-5 text-brand-700" />
               <h1 className="text-base font-bold text-slate-900">Your Profile</h1>
             </div>
           </div>
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-800">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-100 px-2.5 py-1 text-xs font-semibold text-brand-800 sm:px-3">
               <CreditCard className="h-3.5 w-3.5" />
               {profile?.download_credits ?? 0} credits
             </span>
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:px-3 sm:text-sm"
             >
               <LogOut className="h-4 w-4" />
               Sign Out
@@ -268,7 +268,7 @@ export default function ProfileClient() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-4xl flex-1 space-y-6 px-6 py-8">
+      <main className="mx-auto w-full max-w-4xl flex-1 space-y-5 px-4 py-6 sm:space-y-6 sm:px-6 sm:py-8">
         {error && (
           <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
             {error}
@@ -276,7 +276,7 @@ export default function ProfileClient() {
         )}
 
         {/* Account Card */}
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
             <User className="h-4 w-4 text-brand-700" />
             Account Details
@@ -284,7 +284,7 @@ export default function ProfileClient() {
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-semibold text-slate-600">Email</label>
-              <p className="mt-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+              <p className="mt-1 break-all rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
                 {profile?.email || '—'}
               </p>
             </div>
@@ -354,12 +354,12 @@ export default function ProfileClient() {
 
         {/* Change Password (email users only) */}
         {data?.hasPassword && (
-          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
             <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
               <KeyRound className="h-4 w-4 text-brand-700" />
               Change Password
             </h2>
-            <div className="mt-4 flex items-end gap-3">
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
               <div className="flex-1">
                 <label className="block text-xs font-semibold text-slate-600">New Password</label>
                 <input
@@ -375,7 +375,7 @@ export default function ProfileClient() {
                 type="button"
                 disabled={changingPw || newPassword.length < 6}
                 onClick={handleChangePassword}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 sm:w-auto"
               >
                 {changingPw && <Loader2 className="h-4 w-4 animate-spin" />}
                 Update Password
@@ -386,12 +386,12 @@ export default function ProfileClient() {
         )}
 
         {/* Credits Card */}
-        <section className="rounded-xl border border-brand-200 bg-brand-50/30 p-6 shadow-sm">
+        <section className="rounded-xl border border-brand-200 bg-brand-50/30 p-4 shadow-sm sm:p-6">
           <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
             <CreditCard className="h-4 w-4 text-brand-700" />
             Download Credits
           </h2>
-          <div className="mt-3 grid gap-4 sm:grid-cols-3">
+          <div className="mt-3 grid gap-3 sm:grid-cols-3 sm:gap-4">
             <div className="rounded-lg border border-brand-200 bg-white p-4 text-center">
               <p className="text-3xl font-bold text-brand-700">{profile?.download_credits ?? 0}</p>
               <p className="mt-1 text-xs text-slate-600">Remaining</p>
@@ -408,7 +408,7 @@ export default function ProfileClient() {
         </section>
 
         {/* Redeem Coupon */}
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
             <Gift className="h-4 w-4 text-emerald-600" />
             Redeem Coupon
@@ -416,7 +416,7 @@ export default function ProfileClient() {
           <p className="mt-1 text-xs text-slate-600">
             Enter a coupon code to add download credits to your account.
           </p>
-          <div className="mt-4 flex items-end gap-3">
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="flex-1">
               <input
                 type="text"
@@ -434,7 +434,7 @@ export default function ProfileClient() {
               type="button"
               disabled={redeeming || !couponCode.trim()}
               onClick={handleRedeemCoupon}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 sm:w-auto"
             >
               {redeeming ? <Loader2 className="h-4 w-4 animate-spin" /> : <Gift className="h-4 w-4" />}
               Redeem
@@ -537,7 +537,7 @@ export default function ProfileClient() {
         </section>
 
         {/* Danger Zone */}
-        <section className="rounded-xl border border-red-200 bg-red-50/30 p-6 shadow-sm">
+        <section className="rounded-xl border border-red-200 bg-red-50/30 p-4 shadow-sm sm:p-6">
           <h2 className="flex items-center gap-2 text-sm font-bold text-red-800">
             <Trash2 className="h-4 w-4" />
             Danger Zone
@@ -546,7 +546,7 @@ export default function ProfileClient() {
             Permanently delete your account, all reports, uploaded images, and generated PDFs. This
             action cannot be undone.
           </p>
-          <div className="mt-4 flex items-end gap-3">
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="flex-1">
               <label className="block text-xs font-semibold text-red-700">
                 Type <span className="font-mono">DELETE</span> to confirm
@@ -563,7 +563,7 @@ export default function ProfileClient() {
               type="button"
               disabled={deleteConfirm !== 'DELETE' || deleting}
               onClick={handleDeleteAccount}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50 sm:w-auto"
             >
               {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
               Delete Account

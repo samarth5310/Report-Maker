@@ -190,10 +190,10 @@ export default function StepChapters({
               }`}
             >
               {/* Chapter header bar */}
-              <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
+              <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2.5 sm:px-4 sm:py-3">
                 <span
                   title="Drag chapter to reorder"
-                  className="cursor-grab text-slate-400 hover:text-slate-600"
+                  className="hidden cursor-grab text-slate-400 hover:text-slate-600 sm:inline"
                 >
                   <GripVertical className="h-4 w-4" />
                 </span>
@@ -218,7 +218,7 @@ export default function StepChapters({
                     updateChapter(chIdx, (ch) => ({ ...ch, title: e.target.value }))
                   }
                   placeholder="Chapter title (e.g. Introduction)"
-                  className="min-w-[200px] flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-sm font-semibold text-slate-900"
+                  className="min-w-0 flex-1 basis-40 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-slate-900 sm:basis-auto sm:py-1"
                 />
 
                 <div className="flex items-center gap-1">
@@ -268,7 +268,7 @@ export default function StepChapters({
               </div>
 
               {!isCollapsed && (
-                <div className="p-4">
+                <div className="p-3 sm:p-4">
                   <div className="space-y-4">
                     {chapter.blocks.length === 0 && (
                       <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50/70 p-4 text-xs text-slate-600">
@@ -279,7 +279,7 @@ export default function StepChapters({
                     {chapter.blocks.map((block, blkIdx) => (
                       <div
                         key={block.id}
-                        className="rounded-lg border border-slate-200 bg-slate-50/40 p-3.5"
+                        className="rounded-lg border border-slate-200 bg-slate-50/40 p-3 sm:p-3.5"
                       >
                         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
@@ -490,7 +490,7 @@ export default function StepChapters({
                                   )
                                 }
                                 placeholder="Optional table title / caption..."
-                                className="flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                                className="w-full min-w-[160px] flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
                               />
                               <div className="flex items-center gap-1.5">
                                 <button

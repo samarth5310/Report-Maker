@@ -2,11 +2,11 @@ import Link from 'next/link';
 
 export default function TermsPage() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
+    <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
       <Link href="/" className="text-sm font-medium text-brand-700 hover:underline">
         ← Back to VTU Report Studio
       </Link>
-      <h1 className="mt-4 text-3xl font-extrabold text-slate-900">Terms of Service</h1>
+      <h1 className="mt-4 text-2xl font-extrabold text-slate-900 sm:text-3xl">Terms of Service</h1>
       <p className="mt-2 text-sm text-slate-500">Last updated: November 29, 2026</p>
 
       <div className="mt-8 space-y-6 text-sm leading-6 text-slate-700">

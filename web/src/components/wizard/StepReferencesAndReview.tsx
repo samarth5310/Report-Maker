@@ -490,7 +490,7 @@ export default function StepReferencesAndReview({
             {allIssues.map((issue, i) => (
               <div
                 key={`${issue.field}-${i}`}
-                className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-xs ${
+                className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs ${
                   issue.severity === 'error'
                     ? 'border-red-200 bg-red-50 text-red-700'
                     : 'border-amber-200 bg-amber-50 text-amber-800'
@@ -512,18 +512,18 @@ export default function StepReferencesAndReview({
 
       {/* Preview vs Clean Export cards */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
           <h3 className="text-sm font-semibold text-slate-900">Watermarked Draft Preview</h3>
           <p className="mt-1 text-xs text-slate-600">
             Renders an in-browser PDF with diagonal draft watermark, TOC dot leaders, and Figure
             numbering (10 previews/hour).
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <button
               type="button"
               disabled={!validation.valid || rendering}
               onClick={handleGeneratePreview}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-50 disabled:opacity-50 sm:w-auto"
             >
               {rendering ? (
                 <Loader2 className="h-4 w-4 animate-spin text-brand-700" />
@@ -537,7 +537,7 @@ export default function StepReferencesAndReview({
               <a
                 href={pdfUrl}
                 download={`${state.meta.short_title || 'report'}-preview.pdf`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 sm:w-auto"
               >
                 <Download className="h-3.5 w-3.5" />
                 Save Draft Copy
@@ -547,8 +547,8 @@ export default function StepReferencesAndReview({
           {rateInfo && <p className="mt-2 text-xs text-slate-500">{rateInfo}</p>}
         </div>
 
-        <div className="rounded-xl border border-brand-200 bg-brand-50/30 p-5">
-          <div className="flex items-center justify-between gap-2">
+        <div className="rounded-xl border border-brand-200 bg-brand-50/30 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-slate-900">
               Clean Final Export ({requiredCredits} credit{requiredCredits === 1 ? '' : 's'} per export)
             </h3>
@@ -586,12 +586,12 @@ export default function StepReferencesAndReview({
             </div>
           )}
 
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <button
               type="button"
               disabled={!validation.valid || exportState.status === 'generating'}
               onClick={handleCleanExport}
-              className="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-800 disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-800 disabled:opacity-50 sm:w-auto"
             >
               {exportState.status === 'generating' && exportState.format !== 'docx' ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -607,7 +607,7 @@ export default function StepReferencesAndReview({
               type="button"
               disabled={!validation.valid || exportState.status === 'generating'}
               onClick={handleWordExport}
-              className="inline-flex items-center gap-2 rounded-lg border border-brand-700 bg-white px-4 py-2.5 text-sm font-semibold text-brand-700 shadow-sm hover:bg-brand-50 disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-brand-700 bg-white px-4 py-2.5 text-sm font-semibold text-brand-700 shadow-sm hover:bg-brand-50 disabled:opacity-50 sm:w-auto"
             >
               {exportState.status === 'generating' && exportState.format === 'docx' ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -625,7 +625,7 @@ export default function StepReferencesAndReview({
                 download={exportState.fileName || (exportState.format === 'docx' ? 'report.docx' : 'report.pdf')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 sm:w-auto"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 Download Ready File
@@ -636,7 +636,7 @@ export default function StepReferencesAndReview({
               <button
                 type="button"
                 onClick={exportState.format === 'docx' ? handleWordExport : handleCleanExport}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-white px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-red-300 bg-white px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 sm:w-auto"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 Retry Export
@@ -686,7 +686,7 @@ export default function StepReferencesAndReview({
               {exportState.errorDetails && exportState.errorDetails.length > 0 && (
                 <ul className="mt-2 space-y-1">
                   {exportState.errorDetails.map((d, idx) => (
-                    <li key={idx} className="flex items-center justify-between gap-2">
+                    <li key={idx} className="flex flex-wrap items-center justify-between gap-2">
                       <span>
                         {d.field ? <code className="font-mono font-semibold">{d.field}</code> : 'Field'}:{' '}
                         {d.reason}
@@ -754,10 +754,22 @@ export default function StepReferencesAndReview({
 
       {!rendering && pdfUrl && (
         <div className="overflow-hidden rounded-xl border border-slate-300 bg-slate-800 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200">
+            <span>Watermarked Preview PDF</span>
+            <a
+              href={pdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded bg-slate-700 px-2.5 py-1 font-medium text-white hover:bg-slate-600"
+            >
+              <ExternalLink className="h-3 w-3" />
+              Open in New Tab
+            </a>
+          </div>
           <iframe
             title="Report PDF Preview"
             src={pdfUrl}
-            className="h-[760px] w-full bg-white"
+            className="h-[60vh] min-h-[380px] w-full bg-white sm:h-[760px]"
           />
         </div>
       )}

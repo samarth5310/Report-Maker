@@ -5,6 +5,7 @@ import { computeFigureNumbers, normalizeTemplateId } from '@/lib/reportBuilder';
 import type { RichText, ValidationResult, WizardState } from '@/types/report';
 import {
   AlertTriangle,
+  ExternalLink,
   Eye,
   FileText,
   Loader2,
@@ -153,7 +154,7 @@ export default function SidePreviewPanel({
   }
 
   return (
-    <div className="sticky top-20 flex h-[calc(100vh-6.5rem)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div className="flex h-[70vh] min-h-[420px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:sticky lg:top-20 lg:h-[calc(100vh-6.5rem)]">
       {/* Side Preview Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3.5 py-2.5">
         <div className="flex items-center gap-2">
@@ -225,12 +226,12 @@ export default function SidePreviewPanel({
           {/* Instant Live A4 Sheets */}
           <div
             ref={scrollRef}
-            className="flex-1 space-y-5 overflow-y-auto bg-slate-200/70 p-4 font-serif text-slate-900"
+            className="flex-1 space-y-4 overflow-y-auto bg-slate-200/70 p-3 font-serif text-slate-900 sm:space-y-5 sm:p-4"
           >
             {/* 1. Cover Sheet */}
             <div
               ref={coverRef}
-              className={`rounded bg-white p-6 text-center shadow-sm ${
+              className={`rounded bg-white p-4 text-center shadow-sm sm:p-6 ${
                 isInternship || isPhase2
                   ? 'border-2 border-slate-900'
                   : isMajor
@@ -502,7 +503,7 @@ export default function SidePreviewPanel({
             </div>
 
             {/* 5. References */}
-            <div ref={refsRef} className="rounded border border-slate-300 bg-white p-6 shadow-sm">
+            <div ref={refsRef} className="rounded border border-slate-300 bg-white p-4 shadow-sm sm:p-6">
               <h4 className="text-center text-xs font-bold uppercase tracking-wide text-slate-900">
                 References
               </h4>
@@ -513,10 +514,10 @@ export default function SidePreviewPanel({
               ) : (
                 <ol className="mt-2 space-y-1.5 text-[11px] text-slate-800">
                   {state.references.map((r, i) => (
-                    <li key={r.id}>
+                    <li key={r.id} className="break-words">
                       <span className="font-bold">[{i + 1}]</span> {r.text}
                       {r.url && (
-                        <span className="ml-1 font-mono text-[10px] text-blue-700">{r.url}</span>
+                        <span className="ml-1 break-all font-mono text-[10px] text-blue-700">{r.url}</span>
                       )}
                     </li>
                   ))}
@@ -529,19 +530,32 @@ export default function SidePreviewPanel({
         /* Real Compiled XeLaTeX PDF Pane */
         <div className="flex flex-1 flex-col overflow-hidden p-3">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
-            <button
-              type="button"
-              disabled={!validation.valid || compiling}
-              onClick={() => void handleCompilePdf()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
-            >
-              {compiling ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <RefreshCw className="h-3.5 w-3.5" />
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={!validation.valid || compiling}
+                onClick={() => void handleCompilePdf()}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-800 disabled:opacity-50"
+              >
+                {compiling ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <RefreshCw className="h-3.5 w-3.5" />
+                )}
+                {compiling ? 'Compiling...' : pdfUrl ? 'Refresh PDF' : 'Compile Watermarked PDF'}
+              </button>
+              {pdfUrl && (
+                <a
+                  href={pdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Open PDF
+                </a>
               )}
-              {compiling ? 'Compiling...' : pdfUrl ? 'Refresh PDF' : 'Compile Watermarked PDF'}
-            </button>
+            </div>
 
             {rateInfo && <span className="text-[11px] text-slate-500">{rateInfo}</span>}
           </div>

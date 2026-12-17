@@ -141,19 +141,19 @@ export default function ReportWizard({
 
   return (
     <div className="min-h-screen bg-slate-50 pb-14">
-      {/* Top sticky header */}
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
+      {/* Top bar (sticky on sm+ so mobile forms keep full viewport height) */}
+      <header className="border-b border-slate-200 bg-white/95 backdrop-blur sm:sticky sm:top-0 sm:z-20">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-3 py-3 sm:gap-3 sm:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Dashboard
+              <span className="hidden sm:inline">Dashboard</span>
             </Link>
-            <div className="min-w-0">
-              <p className="max-w-md truncate text-sm font-bold text-slate-900">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold text-slate-900 sm:max-w-md">
                 {state.meta.title.trim() || 'Untitled Mini-Project Report'}
               </p>
               <p className="text-[11px] text-slate-500" suppressHydrationWarning>
@@ -164,7 +164,7 @@ export default function ReportWizard({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end sm:gap-2.5">
             <div className="flex items-center gap-1.5 text-xs">
               {saveStatus === 'saving' && (
                 <span className="inline-flex items-center gap-1 text-slate-600">
@@ -173,7 +173,7 @@ export default function ReportWizard({
                 </span>
               )}
               {saveStatus === 'dirty' && (
-                <span className="text-amber-600">Unsaved changes (autosaving...)</span>
+                <span className="text-amber-600">Unsaved...</span>
               )}
               {saveStatus === 'saved' && (
                 <span className="inline-flex items-center gap-1 text-emerald-700">
@@ -222,12 +222,14 @@ export default function ReportWizard({
               ) : (
                 <PanelRightOpen className="h-3.5 w-3.5" />
               )}
-              Side Preview: {showSidePreview ? 'On' : 'Off'}
+              <span className="hidden sm:inline">Side Preview:</span>{' '}
+              {showSidePreview ? 'Preview On' : 'Preview'}
             </button>
 
             <FeedbackModal
               reportId={initialReport.id}
               templateId={normalizeTemplateId(state.meta.template)}
+              buttonLabel="Issue?"
             />
 
             <button
@@ -244,13 +246,13 @@ export default function ReportWizard({
       </header>
 
       <div
-        className={`mx-auto mt-6 grid gap-6 px-4 sm:px-6 lg:grid-cols-12 ${
+        className={`mx-auto mt-4 grid grid-cols-1 gap-4 px-3 sm:mt-6 sm:gap-6 sm:px-6 lg:grid-cols-12 ${
           showSidePreview ? 'max-w-[1600px]' : 'max-w-7xl'
         }`}
       >
-        {/* Step Navigation Sidebar */}
-        <aside className={showSidePreview ? 'lg:col-span-2' : 'lg:col-span-3'}>
-          <nav className="sticky top-20 space-y-1 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        {/* Step Navigation (horizontal swipe strip on mobile, sticky sidebar on desktop) */}
+        <aside className={`min-w-0 ${showSidePreview ? 'lg:col-span-2' : 'lg:col-span-3'}`}>
+          <nav className="flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-sm lg:sticky lg:top-20 lg:flex-col lg:gap-0 lg:space-y-1 lg:overflow-x-visible lg:p-3">
             {WIZARD_STEPS.map((item) => {
               const counts = stepIssueCounts.get(item.id);
               const isActive = step === item.id;
@@ -259,15 +261,15 @@ export default function ReportWizard({
                   key={item.id}
                   type="button"
                   onClick={() => setStep(item.id)}
-                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm transition ${
+                  className={`flex shrink-0 items-center justify-between gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-left text-xs transition sm:text-sm lg:w-full lg:py-2.5 ${
                     isActive
                       ? 'bg-brand-700 font-semibold text-white'
                       : 'text-slate-700 hover:bg-slate-100'
                   }`}
                 >
-                  <span className="flex items-center gap-2.5">
+                  <span className="flex items-center gap-2">
                     <span
-                      className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ${
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                         isActive
                           ? 'bg-white/20 text-white'
                           : 'bg-slate-200 text-slate-700'
@@ -305,8 +307,8 @@ export default function ReportWizard({
         </aside>
 
         {/* Active Step Content Card */}
-        <section className={showSidePreview ? 'lg:col-span-5' : 'lg:col-span-9'}>
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+        <section className={`min-w-0 ${showSidePreview ? 'lg:col-span-5' : 'lg:col-span-9'}`}>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:p-7">
             {step >= 1 && step <= 5 && (
               <StepsFrontMatter
                 step={step}
