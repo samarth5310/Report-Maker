@@ -196,7 +196,7 @@ export default function DashboardClient({
               ) : (
                 <FileText className="h-4 w-4" />
               )}
-              New Internship Structure
+              Internship Template 2026
             </button>
             <button
               type="button"

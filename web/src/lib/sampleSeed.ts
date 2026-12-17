@@ -537,8 +537,9 @@ export function createFinalYearPhase2State(): WizardState {
 }
 
 /**
- * Creates a BGMIT VTU Internship Report pre-populated with the exact 9-chapter
- * and sub-heading structure from the reference layout (no body content yet).
+ * Creates a BGMIT VTU Internship Template 2026 pre-populated with the 9-chapter
+ * and sub-heading structure, 2026 typography/border/date styling, and faculty
+ * details (structure-only draft, no personal report body or private images).
  */
 export function createInternshipStructureState(): WizardState {
   const headings = (titles: string[]) =>
@@ -553,13 +554,13 @@ export function createInternshipStructureState(): WizardState {
   const base: WizardState = {
     meta: {
       template: 'bgmit-internship-v1',
-      title: 'WEB DEVELOPMENT',
-      short_title: 'WEB DEVELOPMENT INTERNSHIP',
+      title: 'INTERNSHIP REPORT TITLE',
+      short_title: 'INTERNSHIP PROJECT REPORT',
       report_type: 'Internship',
       department: 'Computer Science & Engineering',
       department_short: 'Dept of Computer Science & Engineering',
-      academic_year: '2025-2026',
-      semester: 'VIII',
+      academic_year: '2026-2027',
+      semester: 'VII',
       degree: 'Bachelor of Engineering',
       university: {
         name: 'Visvesvaraya Technological University',
@@ -576,27 +577,32 @@ export function createInternshipStructureState(): WizardState {
         university: BUNDLED_UNIVERSITY_LOGO,
         college: BUNDLED_COLLEGE_LOGO,
       },
+      cover_font_size: 15,
+      certificate_font_size: 15,
+      border_width: 2.5,
+      front_matter_date_mode: 'blank_line',
+      front_matter_date: '',
       internship: {
-        organization: 'Edutainer',
+        organization: 'Edutainer (PAT Technologies Private Limited), Bengaluru',
         industry_supervisor: 'Mr. Bunty Deb',
-        industry_supervisor_role: 'Program Coordinator',
-        internship_coordinator: 'Prof. Manjunath S. Gabasavalagi',
+        industry_supervisor_role: 'Program coordinator',
+        internship_coordinator: 'Prof. Ramesh B Kumbar',
         certificate_date: '',
         university_address: 'Jnana Sangama, Machhe, Belagavi 590018',
       },
     },
     team: [
-      { id: makeId('mem'), name: 'Mr. Student Name', usn: '2LB22CS000' },
+      { id: makeId('mem'), name: 'Mr. Student Name', usn: '2LB23CS000' },
     ],
     guide: {
-      name: 'Prof. Siddaram K Danagar',
-      designation: 'Internship Mentor/Supervisor',
+      name: 'Prof. Ramesh B Kumbar',
+      designation: 'Guide',
       department: 'Computer Science & Engineering',
       pronoun: 'his',
     },
     hod: {
-      name: 'Prof. Varun P. Sarvade',
-      designation: 'Head of the Department',
+      name: 'Dr. Varun P. Sarvade',
+      designation: 'Professor and Head',
       pronoun: 'his',
     },
     principal: {
@@ -650,19 +656,11 @@ export function createInternshipStructureState(): WizardState {
         title: 'Technologies Used',
         toc_title: 'Technologies Used',
         blocks: headings([
-          'HTML (HyperText Markup Language)',
-          'CSS (Cascading Style Sheets)',
-          'JavaScript',
-          'ReactJS',
-          'PHP',
-          'MySQL',
-          'Bootstrap / Tailwind CSS',
-          'Node.js',
-          'REST APIs',
-          'Visual Studio Code',
-          'Atom Editor',
-          'XAMPP Server',
-          'Git and GitHub',
+          'Core Technologies & Platforms',
+          'Frontend / Application Frameworks',
+          'Backend, APIs & Data Tools',
+          'Version Control & Deployment Tools',
+          'Summary of Technologies',
         ]),
       },
       {

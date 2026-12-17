@@ -130,6 +130,14 @@ test('template registry defaults to bgmit-mini-project-v1 and supports bgmit-int
   assert.equal(internship.chapters.length, 9);
   assert.equal(internship.abstract.length, 0);
   assert.equal(internship.references.length, 0);
+  assert.equal(internship.meta.academic_year, '2026-2027');
+  assert.equal(internship.meta.semester, 'VII');
+  assert.equal(internship.meta.cover_font_size, 15);
+  assert.equal(internship.meta.certificate_font_size, 15);
+  assert.equal(internship.meta.border_width, 2.5);
+  assert.equal(internship.meta.front_matter_date_mode, 'blank_line');
+  assert.equal(internship.hod.name, 'Dr. Varun P. Sarvade');
+  assert.equal(internship.guide.name, 'Prof. Ramesh B Kumbar');
 
   const validation = validateWizardState(internship);
   assert.equal(validation.valid, true, validation.errors.map((e) => e.reason).join('; '));

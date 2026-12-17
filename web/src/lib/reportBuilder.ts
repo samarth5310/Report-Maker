@@ -37,8 +37,8 @@ export const AVAILABLE_TEMPLATES: TemplateOption[] = [
   },
   {
     id: 'bgmit-internship-v1',
-    name: 'BGMIT Mudhol — VTU Internship Report (v1)',
-    description: 'Single-border cover/certificate, Mentor & Industry Supervisor fields, and SL.NO / CONTENTS / PAGE.NO Index (1 credit).',
+    name: 'Internship Template 2026 (BGMIT Mudhol)',
+    description: '2026 layout: 15pt cover & certificate, 2.5pt border, blank signature date line, Mentor & Industry Supervisor fields, and SL.NO / CONTENTS Index (1 credit).',
     defaultReportType: 'Internship',
     creditCost: 1,
   },
