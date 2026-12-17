@@ -72,7 +72,7 @@ function createApp(opts = {}) {
     new RenderQueue({
       concurrency: Number(process.env.RENDER_CONCURRENCY || 2),
       maxQueue: Number(process.env.RENDER_MAX_QUEUE || 20),
-      defaultTimeoutMs: Number(process.env.RENDER_TIMEOUT_MS || 35000),
+      defaultTimeoutMs: Number(process.env.RENDER_TIMEOUT_MS || 85000),
     });
 
   const validateReportFn = opts.validateReport || engine.validateReport;
@@ -207,7 +207,11 @@ function createApp(opts = {}) {
     }
 
     const watermarkText = resolveWatermarkOption(watermark);
-    const compileTimeoutMs = Number(process.env.XELATEX_TIMEOUT_MS || 30000);
+    const compileTimeoutMs = Number(process.env.XELATEX_TIMEOUT_MS || 40000);
+    const queueTimeoutMs = Math.max(
+      Number(process.env.RENDER_TIMEOUT_MS || 85000),
+      compileTimeoutMs * 2 + 5000
+    );
     const jobDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vtu-render-job-'));
 
     try {
@@ -232,7 +236,7 @@ function createApp(opts = {}) {
             watermark: watermarkText,
           });
         },
-        compileTimeoutMs + 10000,
+        queueTimeoutMs,
         { retryOnceOnInfraFailure: true }
       );
 

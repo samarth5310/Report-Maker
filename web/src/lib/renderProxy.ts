@@ -27,25 +27,36 @@ async function fetchRenderServiceWithRetry(
 
   for (let i = 0; i < 2; i++) {
     attempts += 1;
+    const reqStart = Date.now();
     try {
+      // Allow up to 85s so cold starts + 2-pass XeLaTeX finish within Render's 100s limit
       const resp = await fetch(url, {
         method: 'POST',
         headers,
         body: payloadJson,
-        signal: AbortSignal.timeout(45000),
+        signal: AbortSignal.timeout(85000),
       });
-      // Single retry on transient infrastructure / busy responses ONLY
-      if (i === 0 && (resp.status === 502 || resp.status === 503 || resp.status === 504)) {
-        await new Promise((r) => setTimeout(r, 600));
+      // Single retry on quick transient 502/503/504 ONLY if we haven't already spent most of the request budget
+      if (
+        i === 0 &&
+        Date.now() - reqStart < 25000 &&
+        (resp.status === 502 || resp.status === 503 || resp.status === 504)
+      ) {
+        await new Promise((r) => setTimeout(r, 800));
         continue;
       }
       return { response: resp, attempts };
     } catch (err) {
       lastError = err instanceof Error ? err.message : 'Network error reaching render service';
-      if (i === 0) {
-        await new Promise((r) => setTimeout(r, 600));
+      const isTimeout =
+        err instanceof Error &&
+        (err.name === 'TimeoutError' || err.name === 'AbortError' || /timeout|aborted/i.test(err.message));
+      // Never spawn a duplicate heavy compile on the same 0.1-CPU container after a timeout
+      if (i === 0 && !isTimeout && Date.now() - reqStart < 25000) {
+        await new Promise((r) => setTimeout(r, 800));
         continue;
       }
+      break;
     }
   }
 

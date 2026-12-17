@@ -125,7 +125,7 @@ async function sanitizeAndReencodeImage(rawBuffer, field, step) {
     const pipeline = sharp(rawBuffer, { limitInputPixels: MAX_TOTAL_PIXELS }).rotate();
     const outBuffer =
       metadata.format === 'png'
-        ? await pipeline.png({ compressionLevel: 9 }).toBuffer()
+        ? await pipeline.png({ compressionLevel: 4 }).toBuffer()
         : await pipeline.jpeg({ quality: 92, mozjpeg: true }).toBuffer();
 
     return {
