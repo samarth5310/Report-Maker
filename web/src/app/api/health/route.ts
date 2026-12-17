@@ -7,8 +7,9 @@ export async function GET() {
   const renderBaseUrl = resolveRenderServiceBaseUrl();
 
   try {
+    // Allow up to 30s so Render free-tier cold starts (~20-25s) wake up cleanly
     const resp = await fetch(`${renderBaseUrl}/health`, {
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(30000),
       cache: 'no-store',
     });
     if (!resp.ok) {

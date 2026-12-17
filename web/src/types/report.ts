@@ -13,6 +13,8 @@ export interface InlineRun {
   text: string;
   bold?: boolean;
   italic?: boolean;
+  underline?: boolean;
+  font_size?: number;
 }
 
 export type RichText = InlineRun[];
@@ -43,18 +45,26 @@ export interface CollegeInfo {
   location: string;
 }
 
+export type TextAlign = 'left' | 'center' | 'right' | 'justify';
+
 export interface HeadingBlock {
   id: string;
   type: 'heading';
   level: 1 | 2 | 3;
   text: string;
   numbered: boolean;
+  font_size?: number;
+  align?: 'left' | 'center' | 'right';
+  italic?: boolean;
+  underline?: boolean;
 }
 
 export interface ParagraphBlock {
   id: string;
   type: 'paragraph';
   text: RichText;
+  font_size?: number;
+  align?: TextAlign;
 }
 
 export interface ListBlock {
@@ -62,6 +72,7 @@ export interface ListBlock {
   type: 'list';
   style: 'bullet' | 'numbered';
   items: RichText[];
+  font_size?: number;
 }
 
 export interface TableBlock {
@@ -70,6 +81,7 @@ export interface TableBlock {
   caption: string;
   headers: string[];
   rows: RichText[][];
+  font_size?: number;
 }
 
 export interface FigureBlock {
@@ -84,6 +96,8 @@ export interface SummaryBlock {
   id: string;
   type: 'summary';
   text: RichText[];
+  font_size?: number;
+  align?: TextAlign;
 }
 
 export type ChapterBlock =
@@ -99,6 +113,7 @@ export interface WizardChapter {
   title: string;
   toc_title?: string;
   is_appendix?: boolean;
+  title_font_size?: number;
   blocks: ChapterBlock[];
 }
 
@@ -134,6 +149,11 @@ export interface WizardState {
       university: string;
       college: string;
     };
+    cover_font_size?: number;
+    certificate_font_size?: number;
+    border_width?: number;
+    front_matter_date_mode?: 'none' | 'blank_line' | 'custom';
+    front_matter_date?: string;
     internship?: InternshipInfo;
   };
   team: TeamMember[];

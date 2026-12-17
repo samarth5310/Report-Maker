@@ -13,6 +13,8 @@ import type {
 } from '@/types/report';
 import {
   AlertTriangle,
+  ArrowDown,
+  ArrowUp,
   CheckCircle2,
   CreditCard,
   Download,
@@ -81,9 +83,10 @@ export default function StepReferencesAndReview({
   } | null>(null);
   const [engineHealth, setEngineHealth] = useState<{
     checked: boolean;
+    checking: boolean;
     ok: boolean;
     message?: string;
-  }>({ checked: false, ok: true });
+  }>({ checked: false, checking: false, ok: true });
   const [exportState, setExportState] = useState<ExportState>({ status: 'idle' });
   const [docxDownloadUrl, setDocxDownloadUrl] = useState<string | null>(null);
 
@@ -98,29 +101,36 @@ export default function StepReferencesAndReview({
     };
   }, [pdfUrl, docxDownloadUrl]);
 
-  useEffect(() => {
-    if (step !== 8) return;
-    let active = true;
+  function checkEngineHealth(isCancelled?: () => boolean) {
+    setEngineHealth((prev) => ({ ...prev, checking: true }));
     fetch('/api/health')
       .then((r) => r.json())
       .then((data) => {
-        if (active) {
+        if (!isCancelled?.()) {
           setEngineHealth({
             checked: true,
+            checking: false,
             ok: Boolean(data?.renderServiceOk),
             message: data?.message,
           });
         }
       })
       .catch(() => {
-        if (active) {
+        if (!isCancelled?.()) {
           setEngineHealth({
             checked: true,
+            checking: false,
             ok: false,
-            message: 'PDF render engine is temporarily offline. Please try again later.',
+            message: 'PDF render engine is waking up or offline. Please retry in a few seconds.',
           });
         }
       });
+  }
+
+  useEffect(() => {
+    if (step !== 8) return;
+    let active = true;
+    checkEngineHealth(() => !active);
     return () => {
       active = false;
     };
@@ -219,22 +229,57 @@ export default function StepReferencesAndReview({
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono text-slate-700"
                 />
               </div>
-              <button
-                type="button"
-                disabled={
-                  state.meta.template !== 'bgmit-internship-v1' &&
-                  state.references.length <= 1
-                }
-                onClick={() =>
-                  onChange((prev) => ({
-                    ...prev,
-                    references: prev.references.filter((r) => r.id !== ref.id),
-                  }))
-                }
-                className="mt-1 flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-red-600 hover:bg-red-50 disabled:opacity-40 sm:col-span-1"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
+              <div className="mt-1 flex items-center gap-1 sm:col-span-1 sm:flex-col">
+                <button
+                  type="button"
+                  disabled={idx === 0}
+                  onClick={() =>
+                    onChange((prev) => {
+                      const next = [...prev.references];
+                      const [item] = next.splice(idx, 1);
+                      next.splice(idx - 1, 0, item);
+                      return { ...prev, references: next };
+                    })
+                  }
+                  title="Move reference up"
+                  className="flex items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-40"
+                >
+                  <ArrowUp className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={idx === state.references.length - 1}
+                  onClick={() =>
+                    onChange((prev) => {
+                      const next = [...prev.references];
+                      const [item] = next.splice(idx, 1);
+                      next.splice(idx + 1, 0, item);
+                      return { ...prev, references: next };
+                    })
+                  }
+                  title="Move reference down"
+                  className="flex items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-40"
+                >
+                  <ArrowDown className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={
+                    state.meta.template !== 'bgmit-internship-v1' &&
+                    state.references.length <= 1
+                  }
+                  onClick={() =>
+                    onChange((prev) => ({
+                      ...prev,
+                      references: prev.references.filter((r) => r.id !== ref.id),
+                    }))
+                  }
+                  title="Delete reference"
+                  className="flex items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-red-600 hover:bg-red-50 disabled:opacity-40"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -450,16 +495,33 @@ export default function StepReferencesAndReview({
         </p>
       </div>
 
-      {/* Render engine health warning if service offline */}
+      {/* Render engine health warning or waking-up banner */}
+      {engineHealth.checking && !engineHealth.checked && (
+        <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-brand-700" />
+          <span>Connecting to PDF engine (may take ~25 seconds if waking from idle)...</span>
+        </div>
+      )}
       {engineHealth.checked && !engineHealth.ok && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
-          <ServerCrash className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-          <div>
-            <p className="font-semibold">PDF Render Service Offline</p>
-            <p className="mt-0.5">
-              {engineHealth.message || 'The PDF engine is temporarily down. Please try again later.'}
-            </p>
+        <div className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
+          <div className="flex items-start gap-2.5">
+            <ServerCrash className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+            <div>
+              <p className="font-semibold">PDF Render Service Offline / Starting Up</p>
+              <p className="mt-0.5">
+                {engineHealth.message || 'The PDF engine is temporarily down. Please try again in a few seconds.'}
+              </p>
+            </div>
           </div>
+          <button
+            type="button"
+            disabled={engineHealth.checking}
+            onClick={() => checkEngineHealth()}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amber-400 bg-white px-3 py-1.5 font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-60"
+          >
+            {engineHealth.checking && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            Retry / Wake Engine
+          </button>
         </div>
       )}
 

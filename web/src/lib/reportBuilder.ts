@@ -9,7 +9,7 @@ import type {
 } from '@/types/report';
 
 export const BUNDLED_UNIVERSITY_LOGO = 'bundled://vtu-logo.jpg';
-export const BUNDLED_COLLEGE_LOGO = 'bundled://bgmit-logo.jpg';
+export const BUNDLED_COLLEGE_LOGO = 'bundled://bgmit-logo.png';
 export const DEFAULT_TEMPLATE_ID = 'bgmit-mini-project-v1';
 
 export interface TemplateOption {
@@ -80,9 +80,67 @@ export function richTextToPlain(value: RichText | string | undefined | null): st
   return value.map((r) => (r && typeof r.text === 'string' ? r.text : '')).join('');
 }
 
+export type TextCaseMode = 'upper' | 'lower' | 'title' | 'sentence';
+
+const TITLE_CASE_MINOR = new Set([
+  'a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'in', 'nor', 'of', 'on', 'or', 'the', 'to',
+]);
+
+/**
+ * Transforms plain text case (UPPERCASE, lowercase, Title Case, or Sentence case).
+ */
+export function transformTextCase(text: string, mode: TextCaseMode): string {
+  const src = String(text || '');
+  if (!src) return src;
+  if (mode === 'upper') return src.toUpperCase();
+  if (mode === 'lower') return src.toLowerCase();
+  if (mode === 'title') {
+    const words = src.split(/(\s+)/);
+    let wordIdx = 0;
+    return words
+      .map((part) => {
+        if (/^\s+$/.test(part) || !part) return part;
+        const idx = wordIdx++;
+        const lower = part.toLowerCase();
+        if (idx > 0 && TITLE_CASE_MINOR.has(lower)) return lower;
+        return lower.charAt(0).toUpperCase() + lower.slice(1);
+      })
+      .join('');
+  }
+  // Sentence case: capitalize first letter of string and after sentence-ending punctuation
+  return src
+    .toLowerCase()
+    .replace(/(^\s*|[.!?]\s+)([a-z])/g, (_, pre: string, ch: string) => `${pre}${ch.toUpperCase()}`);
+}
+
+/**
+ * Transforms text case across RichText runs while preserving bold/italic/underline/font_size.
+ */
+export function transformRichTextCase(runs: RichText, mode: TextCaseMode): RichText {
+  if (!Array.isArray(runs) || runs.length === 0) return [{ text: '' }];
+  const combined = runs.map((r) => r.text || '').join('');
+  const transformed = transformTextCase(combined, mode);
+  if (transformed.length !== combined.length) {
+    return [{ text: transformed }];
+  }
+  let offset = 0;
+  return runs.map((r) => {
+    const len = (r.text || '').length;
+    const slice = transformed.slice(offset, offset + len);
+    offset += len;
+    return { ...r, text: slice };
+  });
+}
+
+function clampFontSize(size: unknown): number | undefined {
+  if (typeof size !== 'number' || !Number.isFinite(size)) return undefined;
+  if (size < 8 || size > 36) return undefined;
+  return Math.round(size * 10) / 10;
+}
+
 /**
  * Merges adjacent identical runs and strips empty chunks while preserving
- * at least `[{ text: '' }]` when requested or returning cleaned non-empty runs.
+ * bold, italic, underline, and font_size.
  */
 export function normalizeRuns(runs: RichText | string | undefined | null): InlineRun[] {
   if (typeof runs === 'string') {
@@ -95,17 +153,126 @@ export function normalizeRuns(runs: RichText | string | undefined | null): Inlin
     if (!run || typeof run.text !== 'string' || run.text.length === 0) continue;
     const bold = Boolean(run.bold);
     const italic = Boolean(run.italic);
+    const underline = Boolean(run.underline);
+    const fontSize = clampFontSize(run.font_size);
     const prev = merged[merged.length - 1];
-    if (prev && Boolean(prev.bold) === bold && Boolean(prev.italic) === italic) {
+    if (
+      prev &&
+      Boolean(prev.bold) === bold &&
+      Boolean(prev.italic) === italic &&
+      Boolean(prev.underline) === underline &&
+      prev.font_size === fontSize
+    ) {
       prev.text += run.text;
     } else {
       const next: InlineRun = { text: run.text };
       if (bold) next.bold = true;
       if (italic) next.italic = true;
+      if (underline) next.underline = true;
+      if (fontSize !== undefined) next.font_size = fontSize;
       merged.push(next);
     }
   }
   return merged;
+}
+
+export type ParagraphSegment =
+  | { kind: 'paragraph'; text: RichText }
+  | { kind: 'list'; style: 'bullet' | 'numbered'; items: RichText[] };
+
+function splitRunsByNewline(runs: RichText): RichText[] {
+  const lines: RichText[] = [[]];
+  for (const run of normalizeRuns(runs)) {
+    const parts = run.text.split('\n');
+    parts.forEach((part, idx) => {
+      if (idx > 0) lines.push([]);
+      if (part.length > 0) {
+        const clone: InlineRun = { text: part };
+        if (run.bold) clone.bold = true;
+        if (run.italic) clone.italic = true;
+        if (run.underline) clone.underline = true;
+        if (run.font_size !== undefined) clone.font_size = run.font_size;
+        lines[lines.length - 1].push(clone);
+      }
+    });
+  }
+  return lines;
+}
+
+function stripLeadingCharsFromRuns(runs: RichText, charsToRemove: number): RichText {
+  let remaining = charsToRemove;
+  const out: RichText = [];
+  for (const run of runs) {
+    if (remaining <= 0) {
+      out.push({ ...run });
+      continue;
+    }
+    if (run.text.length <= remaining) {
+      remaining -= run.text.length;
+    } else {
+      out.push({ ...run, text: run.text.slice(remaining) });
+      remaining = 0;
+    }
+  }
+  return normalizeRuns(out);
+}
+
+const BULLET_LINE_RE = /^(\s*(?:[-*•])\s+)(.+)$/;
+const NUMBERED_LINE_RE = /^(\s*\d{1,2}[.)]\s+)(.+)$/;
+
+/**
+ * Splits a RichText paragraph containing line-leading bullets (`- `, `* `, `• `)
+ * or numbered items (`1. `, `2) `) into structured paragraph and list segments
+ * while keeping plain paragraphs untouched.
+ */
+export function splitRichParagraphRunsIntoSegments(runs: RichText): ParagraphSegment[] {
+  const lines = splitRunsByNewline(runs);
+  const segments: ParagraphSegment[] = [];
+
+  for (const lineRuns of lines) {
+    const plain = lineRuns.map((r) => r.text).join('');
+    if (!plain.trim()) continue;
+
+    const bulletMatch = BULLET_LINE_RE.exec(plain);
+    if (bulletMatch) {
+      const stripped = stripLeadingCharsFromRuns(lineRuns, bulletMatch[1].length);
+      if (stripped.length > 0) {
+        const last = segments[segments.length - 1];
+        if (last && last.kind === 'list' && last.style === 'bullet') {
+          last.items.push(stripped);
+        } else {
+          segments.push({ kind: 'list', style: 'bullet', items: [stripped] });
+        }
+      }
+      continue;
+    }
+
+    const numMatch = NUMBERED_LINE_RE.exec(plain);
+    if (numMatch) {
+      const stripped = stripLeadingCharsFromRuns(lineRuns, numMatch[1].length);
+      if (stripped.length > 0) {
+        const last = segments[segments.length - 1];
+        if (last && last.kind === 'list' && last.style === 'numbered') {
+          last.items.push(stripped);
+        } else {
+          segments.push({ kind: 'list', style: 'numbered', items: [stripped] });
+        }
+      }
+      continue;
+    }
+
+    const cleaned = normalizeRuns(lineRuns);
+    if (cleaned.length > 0) {
+      const last = segments[segments.length - 1];
+      if (last && last.kind === 'paragraph') {
+        last.text = normalizeRuns([...last.text, { text: '\n' }, ...cleaned]);
+      } else {
+        segments.push({ kind: 'paragraph', text: cleaned });
+      }
+    }
+  }
+
+  return segments;
 }
 
 /**
@@ -365,6 +532,10 @@ export function hydrateWizardState(raw: Partial<WizardState> | null | undefined,
       logos: {
         ...starter.meta.logos,
         ...(raw.meta?.logos || {}),
+        college:
+          raw.meta?.logos?.college === 'bundled://bgmit-logo.jpg'
+            ? BUNDLED_COLLEGE_LOGO
+            : raw.meta?.logos?.college || starter.meta.logos.college,
       },
       internship: {
         ...starter.meta.internship!,
@@ -460,58 +631,114 @@ export function buildReportJson(state: WizardState): Record<string, unknown> {
     .map((p) => normalizeRuns(p))
     .filter((p) => p.length > 0 && richTextToPlain(p).trim().length > 0);
 
-  const serializeBlock = (blk: ChapterBlock): Record<string, unknown> => {
-    switch (blk.type) {
-      case 'heading':
-        return {
-          type: 'heading',
-          level: blk.level,
-          text: blk.text.trim(),
-          numbered: blk.numbered,
-        };
-      case 'paragraph':
-        return {
-          type: 'paragraph',
-          text: normalizeRuns(blk.text),
-        };
-      case 'list':
-        return {
-          type: 'list',
-          style: blk.style,
-          items: blk.items
-            .map((item) => normalizeRuns(item))
-            .filter((item) => item.length > 0 && richTextToPlain(item).trim().length > 0),
-        };
-      case 'table': {
-        const tableOut: Record<string, unknown> = {
-          type: 'table',
-          headers: blk.headers.map((h) => h.trim()),
-          rows: blk.rows.map((row) =>
-            row.map((cell) => {
-              const cleaned = normalizeRuns(cell);
-              return cleaned.length > 0 ? cleaned : [{ text: '' }];
-            })
-          ),
-        };
-        if (blk.caption.trim()) {
-          tableOut.caption = blk.caption.trim();
+  const serializeBlocks = (blocks: ChapterBlock[]): Record<string, unknown>[] => {
+    const outBlocks: Record<string, unknown>[] = [];
+    for (const blk of blocks) {
+      switch (blk.type) {
+        case 'heading': {
+          const hOut: Record<string, unknown> = {
+            type: 'heading',
+            level: blk.level,
+            text: blk.text.trim(),
+            numbered: blk.numbered,
+          };
+          const fs = clampFontSize(blk.font_size);
+          if (fs !== undefined) hOut.font_size = fs;
+          if (blk.align) hOut.align = blk.align;
+          if (blk.italic) hOut.italic = true;
+          if (blk.underline) hOut.underline = true;
+          outBlocks.push(hOut);
+          break;
         }
-        return tableOut;
+        case 'paragraph': {
+          const segments = splitRichParagraphRunsIntoSegments(blk.text);
+          const fs = clampFontSize(blk.font_size);
+          if (segments.length === 0) {
+            const pOut: Record<string, unknown> = {
+              type: 'paragraph',
+              text: normalizeRuns(blk.text),
+            };
+            if (fs !== undefined) pOut.font_size = fs;
+            if (blk.align) pOut.align = blk.align;
+            outBlocks.push(pOut);
+          } else {
+            for (const seg of segments) {
+              if (seg.kind === 'paragraph') {
+                const pOut: Record<string, unknown> = {
+                  type: 'paragraph',
+                  text: seg.text,
+                };
+                if (fs !== undefined) pOut.font_size = fs;
+                if (blk.align) pOut.align = blk.align;
+                outBlocks.push(pOut);
+              } else {
+                const lOut: Record<string, unknown> = {
+                  type: 'list',
+                  style: seg.style,
+                  items: seg.items,
+                };
+                if (fs !== undefined) lOut.font_size = fs;
+                outBlocks.push(lOut);
+              }
+            }
+          }
+          break;
+        }
+        case 'list': {
+          const lOut: Record<string, unknown> = {
+            type: 'list',
+            style: blk.style,
+            items: blk.items
+              .map((item) => normalizeRuns(item))
+              .filter((item) => item.length > 0 && richTextToPlain(item).trim().length > 0),
+          };
+          const fs = clampFontSize(blk.font_size);
+          if (fs !== undefined) lOut.font_size = fs;
+          outBlocks.push(lOut);
+          break;
+        }
+        case 'table': {
+          const tableOut: Record<string, unknown> = {
+            type: 'table',
+            headers: blk.headers.map((h) => h.trim()),
+            rows: blk.rows.map((row) =>
+              row.map((cell) => {
+                const cleaned = normalizeRuns(cell);
+                return cleaned.length > 0 ? cleaned : [{ text: '' }];
+              })
+            ),
+          };
+          if (blk.caption.trim()) {
+            tableOut.caption = blk.caption.trim();
+          }
+          const fs = clampFontSize(blk.font_size);
+          if (fs !== undefined) tableOut.font_size = fs;
+          outBlocks.push(tableOut);
+          break;
+        }
+        case 'figure':
+          outBlocks.push({
+            type: 'figure',
+            path: blk.path.trim(),
+            caption: blk.caption.trim(),
+          });
+          break;
+        case 'summary': {
+          const sOut: Record<string, unknown> = {
+            type: 'summary',
+            text: blk.text
+              .map((p) => normalizeRuns(p))
+              .filter((p) => p.length > 0 && richTextToPlain(p).trim().length > 0),
+          };
+          const fs = clampFontSize(blk.font_size);
+          if (fs !== undefined) sOut.font_size = fs;
+          if (blk.align) sOut.align = blk.align;
+          outBlocks.push(sOut);
+          break;
+        }
       }
-      case 'figure':
-        return {
-          type: 'figure',
-          path: blk.path.trim(),
-          caption: blk.caption.trim(),
-        };
-      case 'summary':
-        return {
-          type: 'summary',
-          text: blk.text
-            .map((p) => normalizeRuns(p))
-            .filter((p) => p.length > 0 && richTextToPlain(p).trim().length > 0),
-        };
     }
+    return outBlocks;
   };
 
   const out: Record<string, unknown> = {
@@ -533,6 +760,27 @@ export function buildReportJson(state: WizardState): Record<string, unknown> {
         university: state.meta.logos.university || BUNDLED_UNIVERSITY_LOGO,
         college: state.meta.logos.college || BUNDLED_COLLEGE_LOGO,
       },
+      ...(typeof state.meta.cover_font_size === 'number' &&
+      state.meta.cover_font_size >= 10 &&
+      state.meta.cover_font_size <= 28
+        ? { cover_font_size: Math.round(state.meta.cover_font_size * 10) / 10 }
+        : {}),
+      ...(typeof state.meta.certificate_font_size === 'number' &&
+      state.meta.certificate_font_size >= 10 &&
+      state.meta.certificate_font_size <= 26
+        ? { certificate_font_size: Math.round(state.meta.certificate_font_size * 10) / 10 }
+        : {}),
+      ...(typeof state.meta.border_width === 'number' &&
+      state.meta.border_width >= 0 &&
+      state.meta.border_width <= 6
+        ? { border_width: Math.round(state.meta.border_width * 10) / 10 }
+        : {}),
+      ...(state.meta.front_matter_date_mode
+        ? { front_matter_date_mode: state.meta.front_matter_date_mode }
+        : {}),
+      ...(state.meta.front_matter_date?.trim()
+        ? { front_matter_date: state.meta.front_matter_date.trim() }
+        : {}),
       ...(normalizeTemplateId(state.meta.template) === 'bgmit-internship-v1' && state.meta.internship
         ? {
             internship: {
@@ -578,13 +826,17 @@ export function buildReportJson(state: WizardState): Record<string, unknown> {
     chapters: state.chapters.map((ch) => {
       const chOut: Record<string, unknown> = {
         title: ch.title.trim(),
-        blocks: ch.blocks.map(serializeBlock),
+        blocks: serializeBlocks(ch.blocks),
       };
       if (ch.toc_title && ch.toc_title.trim()) {
         chOut.toc_title = ch.toc_title.trim();
       }
       if (ch.is_appendix) {
         chOut.is_appendix = true;
+      }
+      const tfs = clampFontSize(ch.title_font_size);
+      if (tfs !== undefined) {
+        chOut.title_font_size = tfs;
       }
       return chOut;
     }),

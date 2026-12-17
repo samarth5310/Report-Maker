@@ -31,6 +31,7 @@
 \usepackage{tabularx}
 \usepackage{ragged2e}
 \usepackage{needspace}
+\usepackage[normalem]{ulem}
 \usepackage[hidelinks]{hyperref}
 
 % --- Font Configuration: Tinos (Times New Roman metrics) ---
@@ -120,10 +121,11 @@
 
 % --- Single Page Border for Front Matter Pages 1-5 ---
 \newcommand{\ReportBorderInset}{22pt}
+\newcommand{\ReportBorderLineWidth}{1.2pt}
 \newcommand{\DrawPhaseFrontBorder}{%
   \AddToShipoutPictureBG*{%
     \begin{tikzpicture}[remember picture, overlay]
-      \draw[BorderColor, line width=1.2pt]
+      \draw[BorderColor, line width=\ReportBorderLineWidth]
         ([xshift=\ReportBorderInset, yshift=-\ReportBorderInset]current page.north west)
         rectangle
         ([xshift=-\ReportBorderInset, yshift=\ReportBorderInset]current page.south east);

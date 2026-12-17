@@ -7,6 +7,7 @@ const {
   escapeLatexUrl,
   normalizeParagraphs,
   parseReferenceParts,
+  renderRichTextToLatex,
 } = require('../src/escapeLatex');
 
 test('escapeLatex escapes all 10 LaTeX special characters without double-escaping', () => {
@@ -113,4 +114,15 @@ test('escapeLatex neutralizes split null bytes, nested backslashes, TeX hex tric
   assert.ok(hugeOut.length > huge.length);
   assert.ok(!hugeOut.includes('\\write18'));
   assert.ok(elapsed < 1000, `Expected linear-time escaping (<1s), took ${elapsed}ms`);
+});
+
+test('renderRichTextToLatex supports underline and bounded font_size safely', () => {
+  const latex = renderRichTextToLatex([
+    { text: 'Lead & ', bold: true, underline: true },
+    { text: 'Scaled 16pt', italic: true, font_size: 16 },
+  ]);
+  assert.equal(
+    latex,
+    '\\uline{\\textbf{Lead \\& }}{\\fontsize{16}{21.6}\\selectfont \\textit{Scaled 16pt}}'
+  );
 });

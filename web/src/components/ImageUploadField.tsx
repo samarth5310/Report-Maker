@@ -16,7 +16,8 @@ interface ImageUploadFieldProps {
 
 function getBundledPublicUrl(val: string): string | null {
   if (!val.startsWith('bundled://')) return null;
-  const name = val.slice('bundled://'.length);
+  const rawName = val.slice('bundled://'.length);
+  const name = rawName === 'bgmit-logo.jpg' ? 'bgmit-logo.png' : rawName;
   return `/defaults/${name}`;
 }
 

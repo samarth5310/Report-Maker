@@ -131,6 +131,15 @@ function createApp(opts = {}) {
 
   app.use(express.json({ limit: process.env.RENDER_JSON_LIMIT || '25mb' }));
 
+  app.get('/', (_req, res) => {
+    res.json({
+      ok: true,
+      service: 'vtu-render-service',
+      status: 'running',
+      health: '/health',
+    });
+  });
+
   app.get('/health', (_req, res) => {
     res.json({
       ok: true,

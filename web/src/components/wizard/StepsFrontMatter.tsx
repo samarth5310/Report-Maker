@@ -10,6 +10,7 @@ import {
   buildAutoAcknowledgement,
   buildAutoDeclaration,
   makeId,
+  transformTextCase,
 } from '@/lib/reportBuilder';
 import type { RichText, ValidationIssue, WizardState } from '@/types/report';
 import { AlertTriangle, Plus, RotateCcw, Trash2 } from 'lucide-react';
@@ -110,9 +111,49 @@ export default function StepsFrontMatter({
           </div>
 
           <div className="sm:col-span-2">
-            <label className="block text-sm font-medium text-slate-700">
-              Full Project Title *
-            </label>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="block text-sm font-medium text-slate-700">
+                Full Project Title *
+              </label>
+              <div className="inline-flex overflow-hidden rounded border border-slate-300 bg-white text-[10px] font-bold text-slate-700">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChange((prev) => ({
+                      ...prev,
+                      meta: { ...prev.meta, title: transformTextCase(prev.meta.title, 'upper') },
+                    }))
+                  }
+                  className="px-2 py-1 hover:bg-slate-100"
+                >
+                  AA
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChange((prev) => ({
+                      ...prev,
+                      meta: { ...prev.meta, title: transformTextCase(prev.meta.title, 'lower') },
+                    }))
+                  }
+                  className="border-l border-slate-200 px-2 py-1 hover:bg-slate-100"
+                >
+                  aa
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChange((prev) => ({
+                      ...prev,
+                      meta: { ...prev.meta, title: transformTextCase(prev.meta.title, 'title') },
+                    }))
+                  }
+                  className="border-l border-slate-200 px-2 py-1 hover:bg-slate-100"
+                >
+                  Aa
+                </button>
+              </div>
+            </div>
             <textarea
               rows={2}
               value={state.meta.title}
@@ -131,9 +172,58 @@ export default function StepsFrontMatter({
           </div>
 
           <div className="sm:col-span-2">
-            <label className="block text-sm font-medium text-slate-700">
-              Short Title (Running Header) *
-            </label>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="block text-sm font-medium text-slate-700">
+                Short Title (Running Header) *
+              </label>
+              <div className="inline-flex overflow-hidden rounded border border-slate-300 bg-white text-[10px] font-bold text-slate-700">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChange((prev) => ({
+                      ...prev,
+                      meta: {
+                        ...prev.meta,
+                        short_title: transformTextCase(prev.meta.short_title, 'upper'),
+                      },
+                    }))
+                  }
+                  className="px-2 py-1 hover:bg-slate-100"
+                >
+                  AA
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChange((prev) => ({
+                      ...prev,
+                      meta: {
+                        ...prev.meta,
+                        short_title: transformTextCase(prev.meta.short_title, 'lower'),
+                      },
+                    }))
+                  }
+                  className="border-l border-slate-200 px-2 py-1 hover:bg-slate-100"
+                >
+                  aa
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChange((prev) => ({
+                      ...prev,
+                      meta: {
+                        ...prev.meta,
+                        short_title: transformTextCase(prev.meta.short_title, 'title'),
+                      },
+                    }))
+                  }
+                  className="border-l border-slate-200 px-2 py-1 hover:bg-slate-100"
+                >
+                  Aa
+                </button>
+              </div>
+            </div>
             <input
               type="text"
               value={state.meta.short_title}
@@ -478,19 +568,26 @@ export default function StepsFrontMatter({
                   <input
                     type="text"
                     value={state.meta.internship?.certificate_date || ''}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const val = e.target.value;
                       onChange((prev) => ({
                         ...prev,
                         meta: {
                           ...prev.meta,
+                          front_matter_date: val,
+                          front_matter_date_mode: val.trim()
+                            ? 'custom'
+                            : prev.meta.front_matter_date_mode === 'none'
+                            ? 'none'
+                            : 'blank_line',
                           internship: {
                             ...(prev.meta.internship!),
-                            certificate_date: e.target.value,
+                            certificate_date: val,
                           },
                         },
-                      }))
-                    }
-                    placeholder="DD/MM/YYYY"
+                      }));
+                    }}
+                    placeholder="DD/MM/YYYY (no auto date)"
                     className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
                   />
                 </div>
@@ -519,6 +616,171 @@ export default function StepsFrontMatter({
               </div>
             </div>
           )}
+
+          {/* Cover (Page 1), Certificate (Page 2), Border & Date Options */}
+          <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:col-span-2">
+            <h3 className="text-sm font-semibold text-slate-900">
+              Page 1 &amp; Page 2 Styling, Border Width &amp; Front-Matter Date
+            </h3>
+            <p className="mt-0.5 text-xs text-slate-600">
+              Customize Cover Page (Page 1) &amp; Certificate Page (Page 2) font sizes, page border
+              thickness, and manual date display for pages before Chapter 1 (no auto date is added).
+            </p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-medium text-slate-700">
+                  Page 1 (Cover Page) Font Size
+                </label>
+                <select
+                  value={state.meta.cover_font_size ?? ''}
+                  onChange={(e) => {
+                    const val = e.target.value ? Number(e.target.value) : undefined;
+                    onChange((prev) => ({
+                      ...prev,
+                      meta: { ...prev.meta, cover_font_size: val },
+                    }));
+                  }}
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                >
+                  <option value="">Default (Large Cover Preset)</option>
+                  <option value={13}>13 pt</option>
+                  <option value={14}>14 pt</option>
+                  <option value={15}>15 pt</option>
+                  <option value={16}>16 pt (Big)</option>
+                  <option value={18}>18 pt (Extra Big)</option>
+                  <option value={20}>20 pt (Huge)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-700">
+                  Page 2 (Certificate Page) Font Size
+                </label>
+                <select
+                  value={state.meta.certificate_font_size ?? ''}
+                  onChange={(e) => {
+                    const val = e.target.value ? Number(e.target.value) : undefined;
+                    onChange((prev) => ({
+                      ...prev,
+                      meta: { ...prev.meta, certificate_font_size: val },
+                    }));
+                  }}
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                >
+                  <option value="">Default (Large Certificate Preset)</option>
+                  <option value={12}>12 pt</option>
+                  <option value={13}>13 pt</option>
+                  <option value={14}>14 pt (Big)</option>
+                  <option value={15}>15 pt</option>
+                  <option value={16}>16 pt (Extra Big)</option>
+                  <option value={18}>18 pt (Huge)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-700">
+                  Page Border Size (Pages before Chapter 1)
+                </label>
+                <select
+                  value={state.meta.border_width ?? ''}
+                  onChange={(e) => {
+                    const val = e.target.value !== '' ? Number(e.target.value) : undefined;
+                    onChange((prev) => ({
+                      ...prev,
+                      meta: { ...prev.meta, border_width: val },
+                    }));
+                  }}
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                >
+                  <option value="">Default Template Border</option>
+                  <option value={0}>No Border (0 pt)</option>
+                  <option value={0.8}>Thin (0.8 pt)</option>
+                  <option value={1.5}>Medium (1.5 pt)</option>
+                  <option value={2.5}>Thick (2.5 pt)</option>
+                  <option value={4}>Extra Thick (4 pt)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-700">
+                  Front-Matter Date Option (No Auto Date)
+                </label>
+                <select
+                  value={
+                    state.meta.front_matter_date_mode ||
+                    (state.meta.template === 'bgmit-internship-v1'
+                      ? state.meta.internship?.certificate_date?.trim()
+                        ? 'custom'
+                        : 'blank_line'
+                      : 'none')
+                  }
+                  onChange={(e) => {
+                    const mode = e.target.value as 'none' | 'blank_line' | 'custom';
+                    onChange((prev) => ({
+                      ...prev,
+                      meta: {
+                        ...prev.meta,
+                        front_matter_date_mode: mode,
+                        ...(mode !== 'custom' && prev.meta.internship
+                          ? {
+                              internship: {
+                                ...prev.meta.internship,
+                                certificate_date: '',
+                              },
+                            }
+                          : {}),
+                      },
+                    }));
+                  }}
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                >
+                  <option value="none">No Date Shown</option>
+                  <option value="blank_line">Blank Signature Line (Date: ______)</option>
+                  <option value="custom">Custom Manual Date</option>
+                </select>
+              </div>
+
+              {(state.meta.front_matter_date_mode === 'custom' ||
+                (state.meta.template === 'bgmit-internship-v1' &&
+                  !state.meta.front_matter_date_mode &&
+                  Boolean(state.meta.internship?.certificate_date?.trim()))) && (
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-slate-700">
+                    Custom Date Text (shown on Certificate / Front Matter — leave blank to keep empty)
+                  </label>
+                  <input
+                    type="text"
+                    value={
+                      state.meta.front_matter_date ??
+                      state.meta.internship?.certificate_date ??
+                      ''
+                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      onChange((prev) => ({
+                        ...prev,
+                        meta: {
+                          ...prev.meta,
+                          front_matter_date_mode: 'custom',
+                          front_matter_date: val,
+                          ...(prev.meta.internship
+                            ? {
+                                internship: {
+                                  ...prev.meta.internship,
+                                  certificate_date: val,
+                                },
+                              }
+                            : {}),
+                        },
+                      }));
+                    }}
+                    placeholder="e.g. 17 December 2026"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     );

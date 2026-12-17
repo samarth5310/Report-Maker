@@ -37,7 +37,7 @@ function buildMinimalReport({ figPath = 'bundled://fig-login.png' } = {}) {
       report_type: 'Mini-Project',
       logos: {
         university: 'bundled://vtu-logo.jpg',
-        college: 'bundled://bgmit-logo.jpg',
+        college: 'bundled://bgmit-logo.png',
       },
     },
     team: [{ name: 'Mr. TEST STUDENT', usn: '2LB23CS001' }],

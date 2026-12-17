@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
@@ -39,6 +39,11 @@ export default function DashboardClient({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [creating, setCreating] = useState<'blank' | 'sample' | 'internship' | 'final-year-phase2' | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Silently wake up free-tier PDF render service when opening the dashboard
+    fetch('/api/health').catch(() => {});
+  }, []);
 
   async function handleCreate(kind: 'blank' | 'sample' | 'internship' | 'final-year-phase2') {
     setCreating(kind);

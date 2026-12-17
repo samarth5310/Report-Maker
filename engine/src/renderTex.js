@@ -97,6 +97,19 @@ function computeTableColumns(headers, rows, explicitWidths) {
   });
 }
 
+function latexAlignCommand(align) {
+  if (align === 'left') return '\\raggedright';
+  if (align === 'center') return '\\centering';
+  if (align === 'right') return '\\raggedleft';
+  return '\\justifying';
+}
+
+function cleanFontPt(val) {
+  if (typeof val !== 'number' || !Number.isFinite(val) || val < 8 || val > 36) return null;
+  const pt = Math.round(val * 10) / 10;
+  return { pt, lead: Math.round(pt * 1.35 * 10) / 10 };
+}
+
 /**
  * Normalizes university & college metadata and builds the template context.
  *
@@ -222,23 +235,37 @@ function buildTemplateContext(data, options = {}) {
           secNum += 1;
           tocSections.push({ number: `${chIdx + 1}.${secNum}`, text });
         }
+        const fInfo = cleanFontPt(blk.font_size);
         return {
           type: 'heading',
           level,
           text,
           numbered,
+          fontSize: fInfo ? fInfo.pt : null,
+          lineHeight: fInfo ? fInfo.lead : null,
+          align: blk.align || null,
+          alignCmd: blk.align ? latexAlignCommand(blk.align) : null,
+          italic: Boolean(blk.italic),
+          underline: Boolean(blk.underline),
         };
       }
       if (blk.type === 'paragraph') {
+        const fInfo = cleanFontPt(blk.font_size);
         return {
           type: 'paragraph',
           paragraphs: normalizeRichParagraphs(blk.text),
+          fontSize: fInfo ? fInfo.pt : null,
+          lineHeight: fInfo ? fInfo.lead : null,
+          alignCmd: latexAlignCommand(blk.align),
         };
       }
       if (blk.type === 'list') {
+        const fInfo = cleanFontPt(blk.font_size);
         return {
           type: 'list',
           style: blk.style || 'bullet',
+          fontSize: fInfo ? fInfo.pt : null,
+          lineHeight: fInfo ? fInfo.lead : null,
           items: blk.items.map((item) => {
             if (typeof item === 'string' || Array.isArray(item)) {
               return { heading: '', text: item };
@@ -251,12 +278,15 @@ function buildTemplateContext(data, options = {}) {
         };
       }
       if (blk.type === 'table') {
+        const fInfo = cleanFontPt(blk.font_size);
         return {
           type: 'table',
           caption: (blk.caption || '').trim(),
           headers: blk.headers.map((h) => String(h).trim()),
           rows: blk.rows,
           colSpecs: computeTableColumns(blk.headers, blk.rows, blk.col_widths),
+          fontSize: fInfo ? fInfo.pt : null,
+          lineHeight: fInfo ? fInfo.lead : null,
         };
       }
       if (blk.type === 'figure') {
@@ -269,20 +299,27 @@ function buildTemplateContext(data, options = {}) {
         };
       }
       if (blk.type === 'summary') {
+        const fInfo = cleanFontPt(blk.font_size);
         return {
           type: 'summary',
           title: (blk.title || 'Summary:').trim(),
           paragraphs: normalizeRichParagraphs(blk.text),
+          fontSize: fInfo ? fInfo.pt : null,
+          lineHeight: fInfo ? fInfo.lead : null,
+          alignCmd: latexAlignCommand(blk.align),
         };
       }
       return blk;
     });
 
+    const titleFont = cleanFontPt(ch.title_font_size);
     return {
       chapterNumber: chIdx + 1,
       title: displayTitle,
       tocTitle,
       tocSections,
+      titleFontSize: titleFont ? titleFont.pt : null,
+      titleLineHeight: titleFont ? titleFont.lead : null,
       isAppendix: Boolean(ch.is_appendix) || /^appendix(\s|$)/i.test(ch.title.trim()),
       blocks,
     };
@@ -313,6 +350,89 @@ function buildTemplateContext(data, options = {}) {
       'Jnana Sangama, Machhe, Belagavi 590018'
     ).trim(),
   };
+
+  const rawCoverPt =
+    typeof data.meta.cover_font_size === 'number' &&
+    Number.isFinite(data.meta.cover_font_size) &&
+    data.meta.cover_font_size >= 10 &&
+    data.meta.cover_font_size <= 28
+      ? Math.round(data.meta.cover_font_size * 10) / 10
+      : null;
+
+  const r1 = (n) => Math.round(n * 10) / 10;
+  const coverPt = rawCoverPt
+    ? {
+        top: r1(rawCoverPt * 1.05),
+        topLead: r1(rawCoverPt * 1.42),
+        sub: r1(rawCoverPt * 0.9),
+        subLead: r1(rawCoverPt * 1.25),
+        dept: r1(rawCoverPt * 0.92),
+        deptLead: r1(rawCoverPt * 1.28),
+        org: r1(rawCoverPt * 0.98),
+        orgLead: r1(rawCoverPt * 1.35),
+        heading: rawCoverPt,
+        headingLead: r1(rawCoverPt * 1.32),
+        title: r1(rawCoverPt * 1.15),
+        titleLead: r1(rawCoverPt * 1.45),
+        team: r1(rawCoverPt * 0.95),
+        teamLead: r1(rawCoverPt * 1.3),
+        body: r1(rawCoverPt * 0.88),
+        bodyLead: r1(rawCoverPt * 1.25),
+      }
+    : null;
+
+  const rawCertPt =
+    typeof data.meta.certificate_font_size === 'number' &&
+    Number.isFinite(data.meta.certificate_font_size) &&
+    data.meta.certificate_font_size >= 10 &&
+    data.meta.certificate_font_size <= 26
+      ? Math.round(data.meta.certificate_font_size * 10) / 10
+      : null;
+
+  const certPt = rawCertPt
+    ? {
+        header: r1(rawCertPt * 1.05),
+        headerLead: r1(rawCertPt * 1.38),
+        title: r1(rawCertPt * 1.3),
+        titleLead: r1(rawCertPt * 1.62),
+        body: rawCertPt,
+        bodyLead: r1(rawCertPt * 1.45),
+        sigLabel: rawCertPt,
+        sigLabelLead: r1(rawCertPt * 1.32),
+        sigName: r1(rawCertPt * 0.92),
+        sigNameLead: r1(rawCertPt * 1.28),
+      }
+    : null;
+
+  const rawBorder =
+    typeof data.meta.border_width === 'number' &&
+    Number.isFinite(data.meta.border_width) &&
+    data.meta.border_width >= 0 &&
+    data.meta.border_width <= 6
+      ? r1(data.meta.border_width)
+      : null;
+  const hasBorder = rawBorder === null ? true : rawBorder > 0;
+  const borderWidthPt = rawBorder !== null && rawBorder > 0 ? rawBorder : null;
+  const borderOuterPt = borderWidthPt ? r1(Math.max(0.4, borderWidthPt * 0.55)) : null;
+  const borderMiddlePt = borderWidthPt ? r1(borderWidthPt * 1.3) : null;
+  const borderInnerPt = borderWidthPt ? r1(Math.max(0.4, borderWidthPt * 0.55)) : null;
+
+  const explicitDateMode = data.meta.front_matter_date_mode;
+  const explicitDateStr = String(data.meta.front_matter_date || '').trim();
+  const isInternshipTpl = String(data.meta.template || '').includes('internship');
+  let frontMatterDateMode = 'none';
+  let frontMatterDate = '';
+  if (explicitDateMode === 'none') {
+    frontMatterDateMode = 'none';
+  } else if (explicitDateMode === 'blank_line') {
+    frontMatterDateMode = 'blank_line';
+  } else if (explicitDateMode === 'custom') {
+    frontMatterDate = explicitDateStr || internship.certificateDate;
+    frontMatterDateMode = frontMatterDate ? 'custom' : 'blank_line';
+  } else if (isInternshipTpl) {
+    frontMatterDate = internship.certificateDate;
+    frontMatterDateMode = frontMatterDate ? 'custom' : 'blank_line';
+  }
 
   const references = (data.references || []).map((ref) => parseReferenceParts(ref));
   const acknowledgementParagraphs = Array.isArray(data.acknowledgement_paragraphs)
@@ -351,6 +471,15 @@ function buildTemplateContext(data, options = {}) {
         college: resolveImageRef(data.meta.logos.college),
       },
       tocReferenceTitle: (data.meta.toc_reference_title || 'References').trim(),
+      coverPt,
+      certPt,
+      hasBorder,
+      borderWidthPt,
+      borderOuterPt,
+      borderMiddlePt,
+      borderInnerPt,
+      frontMatterDateMode,
+      frontMatterDate,
       internship,
     },
     team,

@@ -94,11 +94,46 @@ test('every variable interpolation across all template report.tex.njk files is p
     'themePath',
     'meta.logos.university',
     'meta.logos.college',
+    'meta.borderWidthPt',
+    'meta.borderOuterPt',
+    'meta.borderMiddlePt',
+    'meta.borderInnerPt',
+    'meta.coverPt.top',
+    'meta.coverPt.topLead',
+    'meta.coverPt.sub',
+    'meta.coverPt.subLead',
+    'meta.coverPt.dept',
+    'meta.coverPt.deptLead',
+    'meta.coverPt.org',
+    'meta.coverPt.orgLead',
+    'meta.coverPt.heading',
+    'meta.coverPt.headingLead',
+    'meta.coverPt.title',
+    'meta.coverPt.titleLead',
+    'meta.coverPt.team',
+    'meta.coverPt.teamLead',
+    'meta.coverPt.body',
+    'meta.coverPt.bodyLead',
+    'meta.certPt.header',
+    'meta.certPt.headerLead',
+    'meta.certPt.title',
+    'meta.certPt.titleLead',
+    'meta.certPt.body',
+    'meta.certPt.bodyLead',
+    'meta.certPt.sigLabel',
+    'meta.certPt.sigLabelLead',
+    'meta.certPt.sigName',
+    'meta.certPt.sigNameLead',
     'blk.path',
     'blk.level',
     'blk.numbered',
     'blk.maxWidth',
     'blk.maxHeight',
+    'blk.fontSize',
+    'blk.lineHeight',
+    'blk.alignCmd',
+    'ch.titleFontSize',
+    'ch.titleLineHeight',
     'col',
     'loop.index',
     'ch.chapterNumber',
@@ -149,4 +184,50 @@ test('bgmit-final-year-phase2-v1 sample.json validates cleanly and renders Phase
   ]) {
     assert.ok(tex.includes(expected), `Missing marker: ${expected}`);
   }
+});
+
+test('cover/certificate font sizes, border_width=0/2.5, and front_matter_date_mode render cleanly without auto-date', () => {
+  const internDir = path.join(ROOT_DIR, 'templates', 'bgmit-internship-v1');
+  const baseSample = JSON.parse(fs.readFileSync(path.join(internDir, 'sample.json'), 'utf8'));
+
+  // 1) Custom sizes, border_width=0 (no border drawn), front_matter_date_mode='none' (no date shown)
+  const noBorderNoDate = JSON.parse(JSON.stringify(baseSample));
+  noBorderNoDate.meta.cover_font_size = 18;
+  noBorderNoDate.meta.certificate_font_size = 16;
+  noBorderNoDate.meta.border_width = 0;
+  noBorderNoDate.meta.front_matter_date_mode = 'none';
+  delete noBorderNoDate.meta.front_matter_date;
+  delete noBorderNoDate.meta.internship.certificate_date;
+
+  const val1 = validateReport(noBorderNoDate, { baseDir: ROOT_DIR, checkFiles: false });
+  assert.equal(val1.valid, true, (val1.errors || []).join('; '));
+  const tex1 = renderReportTex(val1.data, val1.templateDir, { baseDir: ROOT_DIR, themePath: 'theme.tex' });
+
+  assert.ok(tex1.includes('\\renewcommand{\\ReportFontCoverTop}{\\fontsize{18.9}'));
+  assert.ok(tex1.includes('\\renewcommand{\\ReportFontCertBody}{\\fontsize{16}'));
+  assert.ok(!tex1.includes('\\DrawInternshipPageBorder'), 'border_width=0 must omit page borders');
+  assert.ok(!tex1.includes('Date: '), 'front_matter_date_mode=none must not print any Date label');
+  assert.ok(!tex1.includes('\\today'), 'must not inject automatic LaTeX today date');
+
+  // 2) Custom border_width=2.5 and custom date mode
+  const customBorderDate = JSON.parse(JSON.stringify(baseSample));
+  customBorderDate.meta.border_width = 2.5;
+  customBorderDate.meta.front_matter_date_mode = 'custom';
+  customBorderDate.meta.front_matter_date = '15/06/2026';
+
+  const val2 = validateReport(customBorderDate, { baseDir: ROOT_DIR, checkFiles: false });
+  assert.equal(val2.valid, true, (val2.errors || []).join('; '));
+  const tex2 = renderReportTex(val2.data, val2.templateDir, { baseDir: ROOT_DIR, themePath: 'theme.tex' });
+
+  assert.ok(tex2.includes('\\renewcommand{\\ReportBorderLineWidth}{2.5pt}'));
+  assert.ok(tex2.includes('\\DrawInternshipPageBorder'));
+  assert.ok(tex2.includes('Date: 15/06/2026'));
+
+  // 3) Blank signature line mode
+  const blankLine = JSON.parse(JSON.stringify(baseSample));
+  blankLine.meta.front_matter_date_mode = 'blank_line';
+  const val3 = validateReport(blankLine, { baseDir: ROOT_DIR, checkFiles: false });
+  assert.equal(val3.valid, true, (val3.errors || []).join('; '));
+  const tex3 = renderReportTex(val3.data, val3.templateDir, { baseDir: ROOT_DIR, themePath: 'theme.tex' });
+  assert.ok(tex3.includes('Date: \\rule{32mm}{0.6pt}'));
 });

@@ -62,6 +62,11 @@ export default function ReportWizard({
   const latestStateRef = useRef(state);
   latestStateRef.current = state;
 
+  useEffect(() => {
+    // Silently warm up free-tier PDF render service when opening the editor
+    fetch('/api/health').catch(() => {});
+  }, []);
+
   const validation = useMemo(() => validateWizardState(state), [state]);
 
   const stepIssueCounts = useMemo(() => {

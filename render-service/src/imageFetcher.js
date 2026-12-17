@@ -229,20 +229,31 @@ async function stageReportImages(reportJson, sources = {}, stagingDir, engineDir
 
     let rawBuffer;
     if (rawRef.startsWith('bundled://')) {
-      const filename = rawRef.slice('bundled://'.length);
-      if (!/^[a-zA-Z0-9._-]+$/.test(filename)) {
-        throw new ImageFetchError(`Invalid bundled image name: ${filename}`, [
+      const rawFilename = rawRef.slice('bundled://'.length);
+      if (!/^[a-zA-Z0-9._-]+$/.test(rawFilename)) {
+        throw new ImageFetchError(`Invalid bundled image name: ${rawFilename}`, [
           { field, step, reason: 'Invalid bundled asset filename.' },
         ]);
       }
-      const absBundled = path.resolve(bundledSampleDir, filename);
-      const relCheck = path.relative(bundledSampleDir, absBundled);
-      if (relCheck.startsWith('..') || path.isAbsolute(relCheck) || !fs.existsSync(absBundled)) {
-        throw new ImageFetchError(`Bundled image not found: ${filename}`, [
-          { field, step, reason: `Bundled asset '${filename}' was not found.` },
+      const candidates =
+        rawFilename === 'bgmit-logo.jpg'
+          ? ['bgmit-logo.jpg', 'bgmit-logo.png']
+          : [rawFilename];
+      let resolvedPath = null;
+      for (const candidateName of candidates) {
+        const absBundled = path.resolve(bundledSampleDir, candidateName);
+        const relCheck = path.relative(bundledSampleDir, absBundled);
+        if (!relCheck.startsWith('..') && !path.isAbsolute(relCheck) && fs.existsSync(absBundled)) {
+          resolvedPath = absBundled;
+          break;
+        }
+      }
+      if (!resolvedPath) {
+        throw new ImageFetchError(`Bundled image not found: ${rawFilename}`, [
+          { field, step, reason: `Bundled asset '${rawFilename}' was not found.` },
         ]);
       }
-      rawBuffer = fs.readFileSync(absBundled);
+      rawBuffer = fs.readFileSync(resolvedPath);
     } else if (inlineImages && typeof inlineImages[rawRef] === 'string') {
       const b64 = inlineImages[rawRef].replace(/^data:image\/[a-z]+;base64,/i, '');
       rawBuffer = Buffer.from(b64, 'base64');

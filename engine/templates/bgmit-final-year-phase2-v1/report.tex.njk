@@ -5,6 +5,7 @@
 \renewcommand{\ReportShortTitle}{<< meta.title | escapeLatex >>}
 \renewcommand{\ReportFooterLeft}{<< meta.deptShort | escapeLatex >>}
 \renewcommand{\ReportFooterCenter}{<< meta.certYear | escapeLatex >>}
+<% if meta.borderWidthPt %>\renewcommand{\ReportBorderLineWidth}{<< meta.borderWidthPt >>pt}<% endif %>
 
 <% if watermarkText %>
 \DrawReportWatermark{<< watermarkText | escapeLatex >>}
@@ -19,9 +20,19 @@
    ========================================================================= #>
 % @FIELD:meta.title|STEP:1
 \thispagestyle{empty}
-\DrawPhaseFrontBorder
+<% if meta.hasBorder %>\DrawPhaseFrontBorder<% endif %>
 
 \begingroup
+<% if meta.coverPt %>
+\renewcommand{\ReportFontCoverUni}{\fontsize{<< meta.coverPt.heading >>}{<< meta.coverPt.headingLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCoverLoc}{\fontsize{<< meta.coverPt.sub >>}{<< meta.coverPt.subLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCoverDept}{\fontsize{<< meta.coverPt.dept >>}{<< meta.coverPt.deptLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCoverDegree}{\fontsize{<< meta.coverPt.sub >>}{<< meta.coverPt.subLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCoverTitle}{\fontsize{<< meta.coverPt.title >>}{<< meta.coverPt.titleLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCoverBody}{\fontsize{<< meta.coverPt.body >>}{<< meta.coverPt.bodyLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCoverTeam}{\fontsize{<< meta.coverPt.team >>}{<< meta.coverPt.teamLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCoverGuide}{\fontsize{<< meta.coverPt.team >>}{<< meta.coverPt.teamLead >>}\selectfont\bfseries}
+<% endif %>
 \centering
 \setlength{\parskip}{0pt}
 \setstretch{1.15}
@@ -68,10 +79,17 @@
 \pagenumbering{roman}
 \setcounter{page}{2}
 \thispagestyle{empty}
-\DrawPhaseFrontBorder
+<% if meta.hasBorder %>\DrawPhaseFrontBorder<% endif %>
 \phantomsection
 \addcontentsline{toc}{chapter}{Certificate of Approval}
 
+<% if meta.certPt %>\begingroup
+\renewcommand{\ReportFontCoverUni}{\fontsize{<< meta.certPt.header >>}{<< meta.certPt.headerLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCoverLoc}{\fontsize{<< meta.certPt.sigName >>}{<< meta.certPt.sigNameLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCoverDept}{\fontsize{<< meta.certPt.sigName >>}{<< meta.certPt.sigNameLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCoverBody}{\fontsize{<< meta.certPt.sigName >>}{<< meta.certPt.sigNameLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCertTitle}{\fontsize{<< meta.certPt.title >>}{<< meta.certPt.titleLead >>}\selectfont\itshape}
+<% endif %>
 \begin{center}
   \setstretch{1.15}
   {\ReportFontCoverUni\color{PhaseRed} << meta.college.society | upper | escapeLatex >>\space << meta.college.name | upper | escapeLatex >>}\\[3pt]
@@ -84,7 +102,8 @@
 
 \vspace{6pt}
 \begingroup
-\setstretch{\ReportLineStretch}
+<% if meta.certPt %>\fontsize{<< meta.certPt.body >>}{<< meta.certPt.bodyLead >>}\selectfont
+<% endif %>\setstretch{\ReportLineStretch}
 \justifying
 \setlength{\parindent}{24pt}
 This is to certify that
@@ -112,13 +131,17 @@ The << meta.reportType | escapeLatex >> report has been reviewed and approved as
 \noindent Name of the Examiners\par\vspace{14pt}
 \noindent 1) \dotfill \hspace{1.5em} Signature: \dotfill \par\vspace{16pt}
 \noindent 2) \dotfill \hspace{1.5em} Signature: \dotfill \par
+<% if meta.frontMatterDateMode == 'custom' or meta.frontMatterDateMode == 'blank_line' %>
+\vspace{12pt}\noindent <% if meta.frontMatterDateMode == 'custom' %>Date: << meta.frontMatterDate | escapeLatex >><% else %>Date: \rule{32mm}{0.6pt}<% endif %>\par
+<% endif %>
+<% if meta.certPt %>\endgroup<% endif %>
 
 <# =========================================================================
    3. CANDIDATES DECLARATION (Page iii)
    ========================================================================= #>
 \clearpage
 \thispagestyle{empty}
-\DrawPhaseFrontBorder
+<% if meta.hasBorder %>\DrawPhaseFrontBorder<% endif %>
 \phantomsection
 \addcontentsline{toc}{chapter}{Candidates Declaration}
 
@@ -133,7 +156,8 @@ The << meta.reportType | escapeLatex >> report has been reviewed and approved as
 
 \vspace{6pt}
 \begingroup
-\setstretch{\ReportLineStretch}
+<% if meta.certPt %>\fontsize{<< meta.certPt.body >>}{<< meta.certPt.bodyLead >>}\selectfont
+<% endif %>\setstretch{\ReportLineStretch}
 \justifying
 <% if declarationText %>
 << declarationText | richLatex >>\par
@@ -166,7 +190,7 @@ of << meta.university.inlineName | escapeLatex >>, during the academic year << m
    ========================================================================= #>
 \clearpage
 \thispagestyle{empty}
-\DrawPhaseFrontBorder
+<% if meta.hasBorder %>\DrawPhaseFrontBorder<% endif %>
 \phantomsection
 \addcontentsline{toc}{chapter}{Acknowledgement}
 
@@ -247,20 +271,22 @@ We thank our parents, faculty members, and friends who directly or indirectly he
 <% for ch in regularChapters %>
 <% set chIndex = loop.index0 %>
 % @FIELD:chapters[<< chIndex >>].title|STEP:6
-\ReportPhaseChapter{<< ch.tocTitle | escapeLatex >>}{<< ch.title | escapeLatex >>}
+<% if ch.titleFontSize %>\begingroup\renewcommand{\ReportFontChapterTitle}{\fontsize{<< ch.titleFontSize >>}{<< ch.titleLineHeight >>}\selectfont\bfseries}<% endif %>\ReportPhaseChapter{<< ch.tocTitle | escapeLatex >>}{<< ch.title | escapeLatex >>}<% if ch.titleFontSize %>\endgroup<% endif %>
 
 <% for blk in ch.blocks %>
 <% set blkIndex = loop.index0 %>
 % @FIELD:chapters[<< chIndex >>].blocks[<< blkIndex >>]|STEP:6
 <% if blk.type == 'heading' %>
-\ReportSection{<< blk.level >>}{<< blk.numbered >>}{<< blk.text | escapeLatex >>}
+<% if blk.fontSize or blk.align or blk.italic %>{\begingroup<% if blk.alignCmd %><< blk.alignCmd >><% endif %><% if blk.fontSize %>\renewcommand{\ReportFontSection}{\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont\bfseries<% if blk.italic %>\itshape<% endif %>}\renewcommand{\ReportFontSubsection}{\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont\bfseries<% if blk.italic %>\itshape<% endif %>}\renewcommand{\ReportFontSubsubsection}{\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont\bfseries<% if blk.italic %>\itshape<% endif %>}<% elif blk.italic %>\itshape<% endif %><% endif %>\ReportSection{<< blk.level >>}{<< blk.numbered >>}{<% if blk.underline %>\texorpdfstring{\protect\uline{<< blk.text | escapeLatex >>}}{<< blk.text | escapeLatex >>}<% else %><< blk.text | escapeLatex >><% endif %>}<% if blk.fontSize or blk.align or blk.italic %>\endgroup}<% endif %>
 <% elif blk.type == 'paragraph' %>
-\justifying
+<% if blk.fontSize %>\begingroup\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont
+<% endif %><< blk.alignCmd >>
 <% for p in blk.paragraphs %>
 << p | richLatex >>\par
-<% endfor %>
-<% elif blk.type == 'list' %>
-<% if blk.style == 'numbered' %>
+<% endfor %><% if blk.fontSize %>\endgroup
+<% endif %><% elif blk.type == 'list' %>
+<% if blk.fontSize %>\begingroup\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont
+<% endif %><% if blk.style == 'numbered' %>
 \begin{enumerate}
 <% for item in blk.items %>
   \item\relax <% if item.heading %>\textbf{<< item.heading | escapeLatex >>}\par <% endif %><< item.text | richLatex >>
@@ -272,8 +298,8 @@ We thank our parents, faculty members, and friends who directly or indirectly he
   \item\relax <% if item.heading %>\textbf{<< item.heading | escapeLatex >>}\par <% endif %><< item.text | richLatex >>
 <% endfor %>
 \end{itemize}
-<% endif %>
-<% elif blk.type == 'table' %>
+<% endif %><% if blk.fontSize %>\endgroup
+<% endif %><% elif blk.type == 'table' %>
 <% if blk.caption %>
 \needspace{5\baselineskip}
 \begin{center}
@@ -282,7 +308,8 @@ We thank our parents, faculty members, and friends who directly or indirectly he
 \vspace{-4pt}
 <% endif %>
 \begingroup
-\setlength{\tabcolsep}{4.5pt}%
+<% if blk.fontSize %>\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont%
+<% endif %>\setlength{\tabcolsep}{4.5pt}%
 \setstretch{1.25}%
 \begin{longtable}[c]{|<% for col in blk.colSpecs %>L{<< col >>}|<% endfor %>}
 \hline
@@ -314,11 +341,12 @@ We thank our parents, faculty members, and friends who directly or indirectly he
 <% elif blk.type == 'summary' %>
 \needspace{6\baselineskip}
 \ReportSection{1}{1}{Summary}
-\justifying
+<% if blk.fontSize %>\begingroup\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont
+<% endif %><< blk.alignCmd >>
 <% for p in blk.paragraphs %>
 << p | richLatex >>\par
-<% endfor %>
-<% endif %>
+<% endfor %><% if blk.fontSize %>\endgroup
+<% endif %><% endif %>
 <% endfor %>
 <% endfor %>
 

@@ -21,10 +21,15 @@ import {
   TableOfContents,
   TableRow,
   TextRun,
+  UnderlineType,
   WidthType,
 } from 'docx';
-import { computeFigureNumbers, normalizeTemplateId } from '@/lib/reportBuilder';
-import type { RichText, WizardState } from '@/types/report';
+import {
+  computeFigureNumbers,
+  normalizeTemplateId,
+  splitRichParagraphRunsIntoSegments,
+} from '@/lib/reportBuilder';
+import type { RichText, TextAlign, WizardState } from '@/types/report';
 
 export interface ResolvedDocxImage {
   data: Buffer;
@@ -47,20 +52,25 @@ const BUNDLED_SEARCH_DIRS = [
 ];
 
 async function readBundledAssetBuffer(assetRef: string): Promise<Buffer | null> {
-  const baseName = path.basename(assetRef.slice('bundled://'.length));
-  if (!/^[A-Za-z0-9._-]+$/.test(baseName)) {
+  const rawBaseName = path.basename(assetRef.slice('bundled://'.length));
+  if (!/^[A-Za-z0-9._-]+$/.test(rawBaseName)) {
     return null;
   }
 
-  for (const dir of BUNDLED_SEARCH_DIRS) {
-    try {
-      const candidate = path.join(dir, baseName);
-      const buf = await fs.readFile(candidate);
-      if (buf.byteLength > 0) {
-        return buf;
+  const candidates =
+    rawBaseName === 'bgmit-logo.jpg' ? ['bgmit-logo.jpg', 'bgmit-logo.png'] : [rawBaseName];
+
+  for (const baseName of candidates) {
+    for (const dir of BUNDLED_SEARCH_DIRS) {
+      try {
+        const candidate = path.join(dir, baseName);
+        const buf = await fs.readFile(candidate);
+        if (buf.byteLength > 0) {
+          return buf;
+        }
+      } catch {
+        // Try next directory
       }
-    } catch {
-      // Try next directory
     }
   }
   return null;
@@ -114,6 +124,13 @@ function scaleDimensions(
   };
 }
 
+function mapDocxAlignment(align?: TextAlign) {
+  if (align === 'left') return AlignmentType.LEFT;
+  if (align === 'center') return AlignmentType.CENTER;
+  if (align === 'right') return AlignmentType.RIGHT;
+  return AlignmentType.JUSTIFIED;
+}
+
 function toTextRuns(
   runs: RichText,
   overrides: { size?: number; color?: string; bold?: boolean; italics?: boolean } = {}
@@ -124,10 +141,14 @@ function toTextRuns(
       new TextRun({
         text: r.text,
         font: FONT_NAME,
-        size: overrides.size ?? 24,
+        size:
+          typeof r.font_size === 'number' && r.font_size >= 8 && r.font_size <= 36
+            ? Math.round(r.font_size * 2)
+            : overrides.size ?? 24,
         color: overrides.color ?? '000000',
         bold: overrides.bold || Boolean(r.bold),
         italics: overrides.italics || Boolean(r.italic),
+        underline: r.underline ? { type: UnderlineType.SINGLE } : undefined,
       })
   );
 }
@@ -220,6 +241,27 @@ export async function buildReportDocx(
     state.meta.department_short.trim() ||
     state.meta.department.trim() ||
     'Computer Science & Engineering';
+  const coverHalfPts =
+    typeof state.meta.cover_font_size === 'number' && state.meta.cover_font_size >= 10
+      ? Math.round(state.meta.cover_font_size * 2)
+      : isInternship
+      ? 30
+      : 28;
+  const certHalfPts =
+    typeof state.meta.certificate_font_size === 'number' && state.meta.certificate_font_size >= 10
+      ? Math.round(state.meta.certificate_font_size * 2)
+      : isInternship
+      ? 27
+      : 24;
+  const frontDateMode =
+    state.meta.front_matter_date_mode ||
+    (isInternship
+      ? state.meta.internship?.certificate_date?.trim()
+        ? 'custom'
+        : 'blank_line'
+      : 'none');
+  const frontDateValue =
+    (state.meta.front_matter_date || state.meta.internship?.certificate_date || '').trim();
 
   const frontMatterChildren: (Paragraph | Table | TableOfContents)[] = [];
 
@@ -233,7 +275,7 @@ export async function buildReportDocx(
       children: [
         makePlainRun(
           state.meta.university.name || 'VISVESVARAYA TECHNOLOGICAL UNIVERSITY',
-          { size: 28, bold: true, color: colors.primary }
+          { size: coverHalfPts, bold: true, color: colors.primary }
         ),
       ],
     })
@@ -247,7 +289,7 @@ export async function buildReportDocx(
       new Paragraph({
         alignment: AlignmentType.CENTER,
         spacing: { after: 140 },
-        children: [makePlainRun(uniPlace, { size: 22, bold: true, color: colors.primary })],
+        children: [makePlainRun(uniPlace, { size: Math.round(coverHalfPts * 0.8), bold: true, color: colors.primary })],
       })
     );
   }
@@ -262,7 +304,7 @@ export async function buildReportDocx(
       children: [
         makePlainRun(
           (state.meta.department || 'DEPARTMENT OF COMPUTER SCIENCE & ENGINEERING').toUpperCase(),
-          { size: 24, bold: true, color: colors.dept }
+          { size: Math.round(coverHalfPts * 0.9), bold: true, color: colors.dept }
         ),
       ],
     }),
@@ -274,7 +316,7 @@ export async function buildReportDocx(
           isInternship
             ? 'INTERNSHIP REPORT ON'
             : `${state.meta.report_type || 'Mini-Project'} Report On`,
-          { size: 26, bold: true, color: '000000' }
+          { size: coverHalfPts, bold: true, color: '000000' }
         ),
       ],
     }),
@@ -283,7 +325,7 @@ export async function buildReportDocx(
       spacing: { before: 80, after: 200 },
       children: [
         makePlainRun(`"${state.meta.title.trim() || 'Untitled Report'}"`, {
-          size: 32,
+          size: Math.round(coverHalfPts * 1.15),
           bold: true,
           color: colors.title,
         }),
@@ -468,14 +510,20 @@ export async function buildReportDocx(
       children: [
         makePlainRun(
           (state.meta.department || 'DEPARTMENT OF COMPUTER SCIENCE & ENGINEERING').toUpperCase(),
-          { size: 22, bold: true, color: colors.dept }
+          { size: Math.round(certHalfPts * 0.92), bold: true, color: colors.dept }
         ),
       ],
     }),
     new Paragraph({
       alignment: AlignmentType.CENTER,
       spacing: { before: 120, after: 200 },
-      children: [makePlainRun('CERTIFICATE', { size: 28, bold: true, color: colors.primary })],
+      children: [
+        makePlainRun('CERTIFICATE', {
+          size: Math.round(certHalfPts * 1.25),
+          bold: true,
+          color: colors.primary,
+        }),
+      ],
     }),
     new Paragraph({
       alignment: AlignmentType.JUSTIFIED,
@@ -485,40 +533,45 @@ export async function buildReportDocx(
             makePlainRun(
               `Certified that this Internship report is an original report of work done by ${
                 state.team.map((m) => m.name).filter(Boolean).join(', ') || 'the student'
-              } under the guidance of `
+              } under the guidance of `,
+              { size: certHalfPts }
             ),
             makePlainRun(state.guide.name || 'Internship Mentor', {
+              size: certHalfPts,
               bold: true,
               color: colors.dept,
             }),
-            makePlainRun(' and under the supervision of '),
+            makePlainRun(' and under the supervision of ', { size: certHalfPts }),
             makePlainRun(
               state.meta.internship?.industry_supervisor || 'Industry Supervisor',
-              { bold: true, color: colors.dept }
+              { size: certHalfPts, bold: true, color: colors.dept }
             ),
             makePlainRun(
               ` submitted as part of the Internship Course of Undergraduate Programme of ${
                 state.meta.university.name || 'Visvesvaraya Technological University'
               }, ${
                 state.meta.internship?.university_address || 'Jnana Sangama, Belagavi - 590018'
-              }.`
+              }.`,
+              { size: certHalfPts }
             ),
           ]
         : [
             makePlainRun(
-              `Certified that the ${state.meta.report_type || 'Mini-Project'} work entitled `
+              `Certified that the ${state.meta.report_type || 'Mini-Project'} work entitled `,
+              { size: certHalfPts }
             ),
             makePlainRun(`"${state.meta.title.trim() || 'Project Title'}"`, {
+              size: certHalfPts,
               bold: true,
               color: colors.title,
             }),
-            makePlainRun(' has been bonafidely carried out by '),
+            makePlainRun(' has been bonafidely carried out by ', { size: certHalfPts }),
             makePlainRun(
               state.team
                 .map((m) => `${m.name} (${m.usn})`)
                 .filter(Boolean)
                 .join(', ') || 'Team Members',
-              { bold: true, color: colors.dept }
+              { size: certHalfPts, bold: true, color: colors.dept }
             ),
             makePlainRun(
               ` in partial fulfillment for the award of ${
@@ -527,10 +580,12 @@ export async function buildReportDocx(
                 state.meta.university.name || 'VTU'
               }, ${state.meta.university.location || 'Belagavi'} during the academic year ${
                 state.meta.academic_year || '2025-26'
-              }. `
+              }. `,
+              { size: certHalfPts }
             ),
             makePlainRun(
-              'It is certified that all corrections/suggestions indicated for Internal Assessment have been incorporated in the report.'
+              'It is certified that all corrections/suggestions indicated for Internal Assessment have been incorporated in the report.',
+              { size: certHalfPts }
             ),
           ],
     }),
@@ -598,7 +653,22 @@ export async function buildReportDocx(
           ],
         }),
       ],
-    })
+    }),
+    ...(frontDateMode === 'custom' || frontDateMode === 'blank_line'
+      ? [
+          new Paragraph({
+            spacing: { before: 240, after: 80 },
+            children: [
+              makePlainRun(
+                frontDateMode === 'custom' && frontDateValue
+                  ? `Date: ${frontDateValue}`
+                  : 'Date: ______________________',
+                { size: Math.round(certHalfPts * 0.92) }
+              ),
+            ],
+          }),
+        ]
+      : [])
   );
 
   // -------------------------------------------------------------------------
@@ -760,7 +830,7 @@ export async function buildReportDocx(
         spacing: { after: 240 },
         children: [
           makePlainRun(`${chapterNum}. ${(chapter.title || `Chapter ${chapterNum}`).toUpperCase()}`, {
-            size: 30,
+            size: chapter.title_font_size ? Math.round(chapter.title_font_size * 2) : 30,
             bold: true,
           }),
         ],
@@ -783,27 +853,69 @@ export async function buildReportDocx(
             prefix = `${chapterNum}.${secNum || 1}.${subNum} `;
           }
         }
+        const hSize = block.font_size
+          ? Math.round(block.font_size * 2)
+          : block.level === 1
+          ? 26
+          : 24;
         mainMatterChildren.push(
           new Paragraph({
             heading: block.level === 1 ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_3,
+            alignment: block.align ? mapDocxAlignment(block.align) : AlignmentType.LEFT,
             spacing: { before: 200, after: 120 },
             children: [
-              makePlainRun(`${prefix}${block.text}`, {
-                size: block.level === 1 ? 26 : 24,
+              new TextRun({
+                text: `${prefix}${block.text}`,
+                font: FONT_NAME,
+                size: hSize,
                 bold: true,
+                italics: Boolean(block.italic),
+                underline: block.underline ? { type: UnderlineType.SINGLE } : undefined,
+                color: '000000',
               }),
             ],
           })
         );
       } else if (block.type === 'paragraph') {
-        mainMatterChildren.push(
-          new Paragraph({
-            alignment: AlignmentType.JUSTIFIED,
-            spacing: { line: 360, after: 180 },
-            children: toTextRuns(block.text),
-          })
-        );
+        const defaultRunSize = block.font_size ? Math.round(block.font_size * 2) : 24;
+        const docxAlign = mapDocxAlignment(block.align);
+        const segments = splitRichParagraphRunsIntoSegments(block.text);
+        if (segments.length === 0) {
+          mainMatterChildren.push(
+            new Paragraph({
+              alignment: docxAlign,
+              spacing: { line: 360, after: 180 },
+              children: toTextRuns(block.text, { size: defaultRunSize }),
+            })
+          );
+        } else {
+          for (const seg of segments) {
+            if (seg.kind === 'paragraph') {
+              mainMatterChildren.push(
+                new Paragraph({
+                  alignment: docxAlign,
+                  spacing: { line: 360, after: 180 },
+                  children: toTextRuns(seg.text, { size: defaultRunSize }),
+                })
+              );
+            } else {
+              for (const itemRuns of seg.items) {
+                mainMatterChildren.push(
+                  new Paragraph({
+                    alignment: docxAlign,
+                    spacing: { line: 360, after: 80 },
+                    ...(seg.style === 'bullet'
+                      ? { bullet: { level: 0 } }
+                      : { numbering: { reference: 'report-numbered-list', level: 0 } }),
+                    children: toTextRuns(itemRuns, { size: defaultRunSize }),
+                  })
+                );
+              }
+            }
+          }
+        }
       } else if (block.type === 'list') {
+        const listSize = block.font_size ? Math.round(block.font_size * 2) : 24;
         for (const itemRuns of block.items) {
           mainMatterChildren.push(
             new Paragraph({
@@ -812,11 +924,12 @@ export async function buildReportDocx(
               ...(block.style === 'bullet'
                 ? { bullet: { level: 0 } }
                 : { numbering: { reference: 'report-numbered-list', level: 0 } }),
-              children: toTextRuns(itemRuns),
+              children: toTextRuns(itemRuns, { size: listSize }),
             })
           );
         }
       } else if (block.type === 'table') {
+        const tblSize = block.font_size ? Math.round(block.font_size * 2) : 22;
         if (block.caption) {
           mainMatterChildren.push(
             new Paragraph({
@@ -839,7 +952,7 @@ export async function buildReportDocx(
                   },
                   children: [
                     new Paragraph({
-                      children: [makePlainRun(hdr, { size: 22, bold: true })],
+                      children: [makePlainRun(hdr, { size: tblSize, bold: true })],
                     }),
                   ],
                 })
@@ -853,7 +966,7 @@ export async function buildReportDocx(
                     new TableCell({
                       children: [
                         new Paragraph({
-                          children: toTextRuns(cell, { size: 22 }),
+                          children: toTextRuns(cell, { size: tblSize }),
                         }),
                       ],
                     })
@@ -887,6 +1000,8 @@ export async function buildReportDocx(
           })
         );
       } else if (block.type === 'summary') {
+        const sumSize = block.font_size ? Math.round(block.font_size * 2) : 24;
+        const sumAlign = mapDocxAlignment(block.align);
         mainMatterChildren.push(
           new Paragraph({
             spacing: { before: 180, after: 80 },
@@ -897,10 +1012,10 @@ export async function buildReportDocx(
         for (const p of block.text) {
           mainMatterChildren.push(
             new Paragraph({
-              alignment: AlignmentType.JUSTIFIED,
+              alignment: sumAlign,
               shading: { fill: 'F8FAFC', type: ShadingType.SOLID, color: 'F8FAFC' },
               spacing: { line: 360, after: 140 },
-              children: toTextRuns(p),
+              children: toTextRuns(p, { size: sumSize }),
             })
           );
         }
@@ -1066,32 +1181,56 @@ export async function buildReportDocx(
               left: MARGIN_TWIPS,
               right: MARGIN_TWIPS,
             },
-            borders: {
-              pageBorderTop: {
-                style: isPhase2 || isInternship ? BorderStyle.SINGLE : BorderStyle.DOUBLE,
-                size: isPhase2 || isInternship ? 10 : 12,
-                color: colors.border,
-                space: 24,
-              },
-              pageBorderBottom: {
-                style: isPhase2 || isInternship ? BorderStyle.SINGLE : BorderStyle.DOUBLE,
-                size: isPhase2 || isInternship ? 10 : 12,
-                color: colors.border,
-                space: 24,
-              },
-              pageBorderLeft: {
-                style: isPhase2 || isInternship ? BorderStyle.SINGLE : BorderStyle.DOUBLE,
-                size: isPhase2 || isInternship ? 10 : 12,
-                color: colors.border,
-                space: 24,
-              },
-              pageBorderRight: {
-                style: isPhase2 || isInternship ? BorderStyle.SINGLE : BorderStyle.DOUBLE,
-                size: isPhase2 || isInternship ? 10 : 12,
-                color: colors.border,
-                space: 24,
-              },
-            },
+            ...(state.meta.border_width === 0
+              ? {}
+              : {
+                  borders: {
+                    pageBorderTop: {
+                      style: isPhase2 || isInternship ? BorderStyle.SINGLE : BorderStyle.DOUBLE,
+                      size:
+                        typeof state.meta.border_width === 'number' && state.meta.border_width > 0
+                          ? Math.round(state.meta.border_width * 8)
+                          : isPhase2 || isInternship
+                          ? 10
+                          : 12,
+                      color: colors.border,
+                      space: 24,
+                    },
+                    pageBorderBottom: {
+                      style: isPhase2 || isInternship ? BorderStyle.SINGLE : BorderStyle.DOUBLE,
+                      size:
+                        typeof state.meta.border_width === 'number' && state.meta.border_width > 0
+                          ? Math.round(state.meta.border_width * 8)
+                          : isPhase2 || isInternship
+                          ? 10
+                          : 12,
+                      color: colors.border,
+                      space: 24,
+                    },
+                    pageBorderLeft: {
+                      style: isPhase2 || isInternship ? BorderStyle.SINGLE : BorderStyle.DOUBLE,
+                      size:
+                        typeof state.meta.border_width === 'number' && state.meta.border_width > 0
+                          ? Math.round(state.meta.border_width * 8)
+                          : isPhase2 || isInternship
+                          ? 10
+                          : 12,
+                      color: colors.border,
+                      space: 24,
+                    },
+                    pageBorderRight: {
+                      style: isPhase2 || isInternship ? BorderStyle.SINGLE : BorderStyle.DOUBLE,
+                      size:
+                        typeof state.meta.border_width === 'number' && state.meta.border_width > 0
+                          ? Math.round(state.meta.border_width * 8)
+                          : isPhase2 || isInternship
+                          ? 10
+                          : 12,
+                      color: colors.border,
+                      space: 24,
+                    },
+                  },
+                }),
           },
         },
         children: frontMatterChildren,

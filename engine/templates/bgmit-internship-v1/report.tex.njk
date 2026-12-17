@@ -5,6 +5,7 @@
 \renewcommand{\ReportShortTitle}{<< meta.shortTitleUpper | escapeLatex >>}
 \renewcommand{\ReportFooterLeft}{<< meta.deptShort | escapeLatex >>}
 \renewcommand{\ReportFooterCenter}{<< meta.footerYear | escapeLatex >>}
+<% if meta.borderWidthPt %>\renewcommand{\ReportBorderLineWidth}{<< meta.borderWidthPt >>pt}<% endif %>
 
 \begin{document}
 \color{BodyColor}
@@ -16,8 +17,15 @@
    1. INTERNSHIP COVER PAGE (Single Black Border)
    ========================================================================= #>
 \thispagestyle{empty}
-\DrawInternshipPageBorder
+<% if meta.hasBorder %>\DrawInternshipPageBorder<% endif %>
 
+\begingroup
+<% if meta.coverPt %>
+\renewcommand{\ReportFontCoverTop}{\fontsize{<< meta.coverPt.top >>}{<< meta.coverPt.topLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCoverSub}{\fontsize{<< meta.coverPt.sub >>}{<< meta.coverPt.subLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCoverDept}{\fontsize{<< meta.coverPt.dept >>}{<< meta.coverPt.deptLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCoverOrg}{\fontsize{<< meta.coverPt.org >>}{<< meta.coverPt.orgLead >>}\selectfont\bfseries}
+<% endif %>
 \begin{center}
   \vspace*{6pt}
   % @FIELD:meta.title|STEP:1
@@ -59,14 +67,22 @@
     << meta.academicYear | escapeLatex >>
   }
 \end{center}
+\endgroup
 
 <# =========================================================================
    2. INTERNSHIP CERTIFICATE PAGE
    ========================================================================= #>
 \clearpage
 \thispagestyle{empty}
-\DrawInternshipPageBorder
+<% if meta.hasBorder %>\DrawInternshipPageBorder<% endif %>
 
+\begingroup
+<% if meta.certPt %>
+\renewcommand{\ReportFontCertHeader}{\fontsize{<< meta.certPt.header >>}{<< meta.certPt.headerLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCoverDept}{\fontsize{<< meta.certPt.sigName >>}{<< meta.certPt.sigNameLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCertTitle}{\fontsize{<< meta.certPt.title >>}{<< meta.certPt.titleLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCertBody}{\fontsize{<< meta.certPt.body >>}{<< meta.certPt.bodyLead >>}\selectfont\normalfont}
+<% endif %>
 \begin{center}
   \vspace*{4pt}
   % @FIELD:meta.college|STEP:1
@@ -87,6 +103,8 @@
 \end{center}
 
 \vspace{6pt}
+\begingroup
+\ReportFontCertBody
 \justifying
 % @FIELD:guide.name|STEP:2
 \textquotedblleft{}Certified that this Internship report is an original report of work done by
@@ -97,25 +115,29 @@ and under the supervision of Internship Supervisor(Industry)
 {\bfseries\color{InternBlue}<< meta.internship.industrySupervisor | escapeLatex >>}\space
 submitted as a part of the Internship Course of Undergraduate Programme of
 << meta.university.name | escapeLatex >>, << meta.internship.universityAddress | escapeLatex >>.\textquotedblright{}\par
+\endgroup
 
-\vspace{38pt}
+\vspace{34pt}
 \noindent
+{\ReportFontCertBody
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lr@{}}
-  Date: <% if meta.internship.certificateDate %><< meta.internship.certificateDate | escapeLatex >><% else %>\rule{32mm}{0.6pt}<% endif %> &
+  <% if meta.frontMatterDateMode == 'custom' %>Date: << meta.frontMatterDate | escapeLatex >><% elif meta.frontMatterDateMode == 'blank_line' %>Date: \rule{32mm}{0.6pt}<% else %><% endif %> &
   Signature of the <% if team.length == 1 %>student<% else %>students<% endif %> \\
 \end{tabular*}
+}
 
-\vspace{54pt}
+\vspace{48pt}
 \begin{center}
-  Sign. Of Internship Supervisor (College level/Industry)
+  {\ReportFontCertBody Sign. Of Internship Supervisor (College level/Industry)}
 \end{center}
+\endgroup
 
 <# =========================================================================
    3. ACKNOWLEDGEMENT PAGE
    ========================================================================= #>
 \clearpage
 \thispagestyle{empty}
-\DrawInternshipPageBorder
+<% if meta.hasBorder %>\DrawInternshipPageBorder<% endif %>
 
 \begin{center}
   \vspace*{4pt}
@@ -153,7 +175,7 @@ First, <% if team.length == 1 %>I<% else %>we<% endif %> would like to thank \te
    ========================================================================= #>
 \clearpage
 \pagestyle{empty}
-\DrawInternshipPageBorderStart
+<% if meta.hasBorder %>\DrawInternshipPageBorderStart<% endif %>
 
 \begin{center}
   \vspace*{2pt}
@@ -178,7 +200,7 @@ First, <% if team.length == 1 %>I<% else %>we<% endif %> would like to thank \te
 \endgroup
 
 \clearpage
-\DrawInternshipPageBorderStop
+<% if meta.hasBorder %>\DrawInternshipPageBorderStop<% endif %>
 
 <# =========================================================================
    5. ABSTRACT (Rendered only when supplied)
@@ -208,7 +230,7 @@ First, <% if team.length == 1 %>I<% else %>we<% endif %> would like to thank \te
 <% for ch in chapters %>
 <% set chIndex = loop.index0 %>
 % @FIELD:chapters[<< chIndex >>].title|STEP:6
-\ReportChapter{<< ch.tocTitle | escapeLatex >>}{<< ch.title | escapeLatex >>}\label{chapstart<< ch.chapterNumber >>}
+<% if ch.titleFontSize %>\begingroup\renewcommand{\ReportFontChapterTitle}{\fontsize{<< ch.titleFontSize >>}{<< ch.titleLineHeight >>}\selectfont\bfseries}<% endif %>\ReportChapter{<< ch.tocTitle | escapeLatex >>}{<< ch.title | escapeLatex >>}<% if ch.titleFontSize %>\endgroup<% endif %>\label{chapstart<< ch.chapterNumber >>}
 
 <% if ch.blocks.length == 0 %>
 \textit{(Structure placeholder \textemdash{} add content for Chapter << ch.chapterNumber >> in the editor.)}\par
@@ -218,14 +240,16 @@ First, <% if team.length == 1 %>I<% else %>we<% endif %> would like to thank \te
 <% set blkIndex = loop.index0 %>
 % @FIELD:chapters[<< chIndex >>].blocks[<< blkIndex >>]|STEP:6
 <% if blk.type == 'heading' %>
-\ReportSection{<< blk.level >>}{<< blk.numbered >>}{<< blk.text | escapeLatex >>}
+<% if blk.fontSize or blk.align or blk.italic %>{\begingroup<% if blk.alignCmd %><< blk.alignCmd >><% endif %><% if blk.fontSize %>\renewcommand{\ReportFontSection}{\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont\bfseries<% if blk.italic %>\itshape<% endif %>}\renewcommand{\ReportFontSubsection}{\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont\bfseries<% if blk.italic %>\itshape<% endif %>}\renewcommand{\ReportFontSubsubsection}{\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont\bfseries<% if blk.italic %>\itshape<% endif %>}<% elif blk.italic %>\itshape<% endif %><% endif %>\ReportSection{<< blk.level >>}{<< blk.numbered >>}{<% if blk.underline %>\texorpdfstring{\protect\uline{<< blk.text | escapeLatex >>}}{<< blk.text | escapeLatex >>}<% else %><< blk.text | escapeLatex >><% endif %>}<% if blk.fontSize or blk.align or blk.italic %>\endgroup}<% endif %>
 <% elif blk.type == 'paragraph' %>
-\justifying
+<% if blk.fontSize %>\begingroup\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont
+<% endif %><< blk.alignCmd >>
 <% for p in blk.paragraphs %>
 << p | richLatex >>\par
-<% endfor %>
-<% elif blk.type == 'list' %>
-<% if blk.style == 'numbered' %>
+<% endfor %><% if blk.fontSize %>\endgroup
+<% endif %><% elif blk.type == 'list' %>
+<% if blk.fontSize %>\begingroup\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont
+<% endif %><% if blk.style == 'numbered' %>
 \begin{enumerate}
 <% for item in blk.items %>
   \item\relax <% if item.heading %>\textbf{<< item.heading | escapeLatex >>}\par <% endif %><< item.text | richLatex >>
@@ -237,14 +261,15 @@ First, <% if team.length == 1 %>I<% else %>we<% endif %> would like to thank \te
   \item\relax <% if item.heading %>\textbf{<< item.heading | escapeLatex >>}\par <% endif %><< item.text | richLatex >>
 <% endfor %>
 \end{itemize}
-<% endif %>
-<% elif blk.type == 'table' %>
+<% endif %><% if blk.fontSize %>\endgroup
+<% endif %><% elif blk.type == 'table' %>
 <% if blk.caption %>
 \needspace{5\baselineskip}
 \noindent\textbf{<< blk.caption | escapeLatex >>}\par\vspace{2pt}
 <% endif %>
 \begingroup
-\setlength{\tabcolsep}{4.5pt}%
+<% if blk.fontSize %>\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont%
+<% endif %>\setlength{\tabcolsep}{4.5pt}%
 \setstretch{1.25}%
 \begin{longtable}[c]{|<% for col in blk.colSpecs %>L{<< col >>}|<% endfor %>}
 \hline
@@ -275,11 +300,12 @@ First, <% if team.length == 1 %>I<% else %>we<% endif %> would like to thank \te
 \needspace{5\baselineskip}
 \par\vspace{6pt}
 \noindent\textbf{<< blk.title | escapeLatex >>}\par\vspace{2pt}
-\justifying
+<% if blk.fontSize %>\begingroup\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont
+<% endif %><< blk.alignCmd >>
 <% for p in blk.paragraphs %>
 << p | richLatex >>\par
-<% endfor %>
-<% endif %>
+<% endfor %><% if blk.fontSize %>\endgroup
+<% endif %><% endif %>
 <% endfor %>
 \label{chapend<< ch.chapterNumber >>}
 <% endfor %>

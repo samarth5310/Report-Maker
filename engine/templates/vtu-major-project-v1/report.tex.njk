@@ -5,6 +5,7 @@
 \renewcommand{\ReportShortTitle}{<< meta.shortTitleUpper | escapeLatex >>}
 \renewcommand{\ReportFooterLeft}{<< meta.deptShort | escapeLatex >>}
 \renewcommand{\ReportFooterCenter}{<< meta.footerYear | escapeLatex >>}
+<% if meta.borderWidthPt %>\renewcommand{\ReportBorderOuterWidth}{<< meta.borderOuterPt >>pt}\renewcommand{\ReportBorderMiddleWidth}{<< meta.borderMiddlePt >>pt}\renewcommand{\ReportBorderInnerWidth}{<< meta.borderInnerPt >>pt}<% endif %>
 
 <% if watermarkText %>
 \DrawReportWatermark{<< watermarkText | escapeLatex >>}
@@ -18,9 +19,15 @@
    ========================================================================= #>
 % @FIELD:meta.title|STEP:1
 \thispagestyle{empty}
-\DrawReportPageBorder
+<% if meta.hasBorder %>\DrawReportPageBorder<% endif %>
 
 \begingroup
+<% if meta.coverPt %>
+\renewcommand{\ReportFontCoverHeading}{\fontsize{<< meta.coverPt.heading >>}{<< meta.coverPt.headingLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCoverSub}{\fontsize{<< meta.coverPt.sub >>}{<< meta.coverPt.subLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCoverTeamHdr}{\fontsize{<< meta.coverPt.heading >>}{<< meta.coverPt.headingLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCoverTeamRow}{\fontsize{<< meta.coverPt.team >>}{<< meta.coverPt.teamLead >>}\selectfont\bfseries}
+<% endif %>
 \centering
 \setlength{\parskip}{0pt}
 \renewcommand{\arraystretch}{1.0}
@@ -76,8 +83,15 @@
 % @FIELD:meta.title|STEP:1
 \clearpage
 \thispagestyle{empty}
-\DrawReportPageBorder
+<% if meta.hasBorder %>\DrawReportPageBorder<% endif %>
 
+<% if meta.certPt %>\begingroup
+\renewcommand{\ReportFontCoverHeading}{\fontsize{<< meta.certPt.header >>}{<< meta.certPt.headerLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCertTitle}{\fontsize{<< meta.certPt.title >>}{<< meta.certPt.titleLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCertBody}{\fontsize{<< meta.certPt.body >>}{<< meta.certPt.bodyLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCertSigLabel}{\fontsize{<< meta.certPt.sigLabel >>}{<< meta.certPt.sigLabelLead >>}\selectfont\bfseries}
+\renewcommand{\ReportFontCertSigName}{\fontsize{<< meta.certPt.sigName >>}{<< meta.certPt.sigNameLead >>}\selectfont\bfseries}
+<% endif %>
 \begin{center}
   \setstretch{1.25}
   <% if meta.college.society %>
@@ -116,6 +130,11 @@ The << meta.reportWorkPhrase | escapeLatex >> report has been approved as it sat
   {\ReportFontCertSigLabel Guide} & {\ReportFontCertSigLabel HOD} \\[4pt]
   {\ReportFontCertSigName << guide.name | escapeLatex >>} & {\ReportFontCertSigName << hod.name | escapeLatex >>}
 \end{tabular}
+<% if meta.frontMatterDateMode == 'custom' or meta.frontMatterDateMode == 'blank_line' %>
+\par\vspace{16pt}\noindent
+{\ReportFontCertSigName <% if meta.frontMatterDateMode == 'custom' %>Date: << meta.frontMatterDate | escapeLatex >><% else %>Date: \rule{32mm}{0.6pt}<% endif %>}\par
+<% endif %>
+<% if meta.certPt %>\endgroup<% endif %>
 \vspace{24pt}
 
 <# =========================================================================
@@ -229,20 +248,22 @@ and submitted in partial fulfilment of the requirements for the award of degree 
 <% for ch in chapters %>
 <% set chIndex = loop.index0 %>
 % @FIELD:chapters[<< chIndex >>].title|STEP:6
-\ReportChapter{<< ch.tocTitle | escapeLatex >>}{<< ch.title | escapeLatex >>}
+<% if ch.titleFontSize %>\begingroup\renewcommand{\ReportFontChapterTitle}{\fontsize{<< ch.titleFontSize >>}{<< ch.titleLineHeight >>}\selectfont\bfseries}<% endif %>\ReportChapter{<< ch.tocTitle | escapeLatex >>}{<< ch.title | escapeLatex >>}<% if ch.titleFontSize %>\endgroup<% endif %>
 
 <% for blk in ch.blocks %>
 <% set blkIndex = loop.index0 %>
 % @FIELD:chapters[<< chIndex >>].blocks[<< blkIndex >>]|STEP:6
 <% if blk.type == 'heading' %>
-\ReportSection{<< blk.level >>}{<< blk.numbered >>}{<< blk.text | escapeLatex >>}
+<% if blk.fontSize or blk.align or blk.italic %>{\begingroup<% if blk.alignCmd %><< blk.alignCmd >><% endif %><% if blk.fontSize %>\renewcommand{\ReportFontSection}{\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont\bfseries<% if blk.italic %>\itshape<% endif %>}\renewcommand{\ReportFontSubsection}{\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont\bfseries<% if blk.italic %>\itshape<% endif %>}\renewcommand{\ReportFontSubsubsection}{\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont\bfseries<% if blk.italic %>\itshape<% endif %>}<% elif blk.italic %>\itshape<% endif %><% endif %>\ReportSection{<< blk.level >>}{<< blk.numbered >>}{<% if blk.underline %>\texorpdfstring{\protect\uline{<< blk.text | escapeLatex >>}}{<< blk.text | escapeLatex >>}<% else %><< blk.text | escapeLatex >><% endif %>}<% if blk.fontSize or blk.align or blk.italic %>\endgroup}<% endif %>
 <% elif blk.type == 'paragraph' %>
-\justifying
+<% if blk.fontSize %>\begingroup\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont
+<% endif %><< blk.alignCmd >>
 <% for p in blk.paragraphs %>
 << p | richLatex >>\par
-<% endfor %>
-<% elif blk.type == 'list' %>
-<% if blk.style == 'numbered' %>
+<% endfor %><% if blk.fontSize %>\endgroup
+<% endif %><% elif blk.type == 'list' %>
+<% if blk.fontSize %>\begingroup\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont
+<% endif %><% if blk.style == 'numbered' %>
 \begin{enumerate}
 <% for item in blk.items %>
   \item\relax <% if item.heading %>\textbf{<< item.heading | escapeLatex >>}\par <% endif %><< item.text | richLatex >>
@@ -254,14 +275,15 @@ and submitted in partial fulfilment of the requirements for the award of degree 
   \item\relax <% if item.heading %>\textbf{<< item.heading | escapeLatex >>}\par <% endif %><< item.text | richLatex >>
 <% endfor %>
 \end{itemize}
-<% endif %>
-<% elif blk.type == 'table' %>
+<% endif %><% if blk.fontSize %>\endgroup
+<% endif %><% elif blk.type == 'table' %>
 <% if blk.caption %>
 \needspace{5\baselineskip}
 \noindent\textbf{<< blk.caption | escapeLatex >>}\par\vspace{2pt}
 <% endif %>
 \begingroup
-\setlength{\tabcolsep}{4.5pt}%
+<% if blk.fontSize %>\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont%
+<% endif %>\setlength{\tabcolsep}{4.5pt}%
 \setstretch{1.25}%
 \begin{longtable}[c]{|<% for col in blk.colSpecs %>L{<< col >>}|<% endfor %>}
 \hline
@@ -292,11 +314,12 @@ and submitted in partial fulfilment of the requirements for the award of degree 
 \needspace{8\baselineskip}
 \vspace{6pt}
 \noindent{\ReportFontSection << blk.title | escapeLatex >>}\par\vspace{2pt}
-\justifying
+<% if blk.fontSize %>\begingroup\fontsize{<< blk.fontSize >>}{<< blk.lineHeight >>}\selectfont
+<% endif %><< blk.alignCmd >>
 <% for p in blk.paragraphs %>
 << p | richLatex >>\par
-<% endfor %>
-<% endif %>
+<% endfor %><% if blk.fontSize %>\endgroup
+<% endif %><% endif %>
 <% endfor %>
 <% endfor %>
 

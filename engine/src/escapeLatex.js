@@ -99,16 +99,28 @@ function renderRichTextToLatex(value) {
       }
       const escaped = escapeLatex(run.text || '');
       if (!escaped) return '';
+      let out = escaped;
       if (run.bold && run.italic) {
-        return `\\textbf{\\textit{${escaped}}}`;
+        out = `\\textbf{\\textit{${out}}}`;
+      } else if (run.bold) {
+        out = `\\textbf{${out}}`;
+      } else if (run.italic) {
+        out = `\\textit{${out}}`;
       }
-      if (run.bold) {
-        return `\\textbf{${escaped}}`;
+      if (run.underline) {
+        out = `\\uline{${out}}`;
       }
-      if (run.italic) {
-        return `\\textit{${escaped}}`;
+      if (
+        typeof run.font_size === 'number' &&
+        Number.isFinite(run.font_size) &&
+        run.font_size >= 8 &&
+        run.font_size <= 36
+      ) {
+        const sz = Math.round(run.font_size * 10) / 10;
+        const lead = Math.round(sz * 1.35 * 10) / 10;
+        out = `{\\fontsize{${sz}}{${lead}}\\selectfont ${out}}`;
       }
-      return escaped;
+      return out;
     })
     .join('');
 }
