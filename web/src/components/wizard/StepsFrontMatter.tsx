@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import RichTextEditor from '@/components/RichTextEditor';
 import ImageUploadField from '@/components/ImageUploadField';
+import { AiAutoFillBanner } from '@/components/wizard/AiAutoFillSection';
 import {
   AVAILABLE_TEMPLATES,
   BUNDLED_COLLEGE_LOGO,
@@ -21,6 +22,7 @@ interface StepProps {
   state: WizardState;
   onChange: (updater: (prev: WizardState) => WizardState) => void;
   issues: ValidationIssue[];
+  onOpenAiAutoFill?: () => void;
 }
 
 function StepAlerts({ issues }: { issues: ValidationIssue[] }) {
@@ -50,6 +52,7 @@ export default function StepsFrontMatter({
   state,
   onChange,
   issues,
+  onOpenAiAutoFill,
 }: StepProps) {
   const [ackResetKey, setAckResetKey] = useState(0);
   const [declResetKey, setDeclResetKey] = useState(0);
@@ -71,6 +74,12 @@ export default function StepsFrontMatter({
           entered text and images. You are responsible for report content and confirming format
           compliance with your college department.
         </div>
+
+        <AiAutoFillBanner
+          state={state}
+          onApplyState={(nextState) => onChange(() => nextState)}
+          onOpenModal={() => onOpenAiAutoFill?.()}
+        />
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">

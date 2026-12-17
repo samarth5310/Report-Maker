@@ -13,6 +13,7 @@ import StepsFrontMatter from '@/components/wizard/StepsFrontMatter';
 import StepChapters from '@/components/wizard/StepChapters';
 import StepReferencesAndReview from '@/components/wizard/StepReferencesAndReview';
 import SidePreviewPanel from '@/components/wizard/SidePreviewPanel';
+import AiAutoFillModal from '@/components/wizard/AiAutoFillSection';
 import FeedbackModal from '@/components/FeedbackModal';
 import LegalFooter from '@/components/LegalFooter';
 import type { ReportRecord, WizardState } from '@/types/report';
@@ -27,6 +28,7 @@ import {
   PanelRightClose,
   PanelRightOpen,
   Save,
+  Sparkles,
   User,
 } from 'lucide-react';
 
@@ -50,6 +52,7 @@ export default function ReportWizard({
 }) {
   const [step, setStep] = useState(1);
   const [showSidePreview, setShowSidePreview] = useState(false);
+  const [showAiAutoFill, setShowAiAutoFill] = useState(false);
   const [credits, setCredits] = useState<number>(initialCredits);
   const [state, setState] = useState<WizardState>(() =>
     hydrateWizardState(initialReport.wizard_state, initialReport.title)
@@ -213,6 +216,16 @@ export default function ReportWizard({
 
             <button
               type="button"
+              onClick={() => setShowAiAutoFill(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-800 transition hover:bg-indigo-100"
+              title="Download AI prompt template or upload filled JSON"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              AI Auto-Fill
+            </button>
+
+            <button
+              type="button"
               onClick={() => setShowSidePreview((v) => !v)}
               aria-pressed={showSidePreview}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
@@ -321,6 +334,7 @@ export default function ReportWizard({
                 state={state}
                 onChange={handleStateChange}
                 issues={currentStepIssues}
+                onOpenAiAutoFill={() => setShowAiAutoFill(true)}
               />
             )}
 
@@ -401,6 +415,12 @@ export default function ReportWizard({
           </aside>
         )}
       </div>
+      <AiAutoFillModal
+        open={showAiAutoFill}
+        onClose={() => setShowAiAutoFill(false)}
+        state={state}
+        onApplyState={(nextState) => setState(nextState)}
+      />
       <LegalFooter />
     </div>
   );
