@@ -31,7 +31,11 @@
 \usepackage{tabularx}
 \usepackage{ragged2e}
 \usepackage{needspace}
-\usepackage[normalem]{ulem}
+\IfFileExists{ulem.sty}{
+  \usepackage[normalem]{ulem}
+}{
+  \providecommand{\uline}[1]{\underline{#1}}
+}
 \usepackage[hidelinks]{hyperref}
 
 % --- Font Configuration: Tinos (Times New Roman metrics) ---

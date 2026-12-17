@@ -28,7 +28,11 @@
 \usepackage{longtable}
 \usepackage{ragged2e}
 \usepackage{needspace}
-\usepackage[normalem]{ulem}
+\IfFileExists{ulem.sty}{
+  \usepackage[normalem]{ulem}
+}{
+  \providecommand{\uline}[1]{\underline{#1}}
+}
 \usepackage{refcount}
 \usepackage[hidelinks]{hyperref}
 
